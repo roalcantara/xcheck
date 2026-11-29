@@ -18,7 +18,9 @@
 - `tools/graph/`: code graphs for agents (code-review-graph MCP server, Gortex, Graphify); `mise run graph`, see its
   README. Graph outputs are local state and never committed.
 - `PRODUCT.md`: why `xc` exists, users, principles, and anti-goals.
-- `DESIGN.md`: the CLI output contract (copy, colours, streams, exit codes, JSON shape). Read before changing output.
+- `DESIGN.md`: how output looks (voice, colours, columns, glyphs), in the DESIGN.md format. Read before changing output.
+- `docs/cli.md`: what each command does, prints and exits with. `docs/usage.md`: flags and commands, generated from
+  `xc.usage.kdl` (`hk fix --all` regenerates it).
 - `CONTEXT.md`: domain vocabulary.
 - `CONTRIBUTING.md`: human onboarding, workflow pointers, and architecture overview.
 - `TODO.md`: pending work, managed with `xc` itself (see Tasks).
@@ -37,7 +39,7 @@
 - A change to the YAML shape updates `docs/schema/todo.schema.json` in the same commit; `schema_test` checks xc's
   output against it.
 - A change to output must update its snapshot (`INSTA_UPDATE=always cargo nextest run -p xc`, then review each
-  `.snap` diff) and DESIGN.md in the same commit. A refactor must leave every snapshot unchanged.
+  `.snap` diff) and DESIGN.md (the look) or docs/cli.md (the behaviour) in the same commit. A refactor must leave every snapshot unchanged.
 
 ## Naming conventions
 
@@ -92,6 +94,17 @@ cargo run -q -p xc -- done <id>                  # stage TODO.md with the commit
 ```
 
 Do not run `xc cwi` or `xc init` here: they would change the repository to another format or write `.xc/config`.
+
+## Specs, plans and releases
+
+- Design specs and implementation plans go in `docs/superpowers/`, which is git-ignored: they stay on the machine.
+  Tracked files carry decisions, never the private examples or data a spec was worked out on.
+- When a spec is implemented, its non-goals, environment, rejected options and late decisions move in the same pull
+  request into the document that owns them: [PRODUCT.md](PRODUCT.md), [DESIGN.md](DESIGN.md),
+  [docs/cli.md](docs/cli.md) or an ADR in [docs/adr/](docs/adr/).
+- CI runs the same mise tasks as a terminal (`mise run gate`, `mise run audit`); a check exists in one place only.
+- Agents never merge pull requests, push to `main`, or create or move tags: the owner merges, and releases are made by
+  CI ([ADR 0001](docs/adr/0001-releases.md)).
 
 ## Agent skills
 
