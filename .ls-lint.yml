@@ -23,6 +23,8 @@ ignore:
   # xc's own project state, written by the CLI (`.xc/config`).
   - .xc
   - .ls-lint.yml
+  # The locked release tooling, installed by `mise run release` (.github/release/).
+  - .github/release/node_modules
   - .superpowers
   - .delta
   - .code-review-graph
