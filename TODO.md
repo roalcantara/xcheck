@@ -252,6 +252,50 @@
   - **Priority**: medium
   - **Tags**: bug, cli
 
+- [ ] Dw8F **-** Add a colour setting: a user-selectable output palette
+  - **Priority**: low
+  - **Tags**: cli, design
+
+- [ ] ekon **-** Add +ACTIVE and +BLOCKED virtual tags to next
+  - **Priority**: low
+  - **Tags**: cli
+
+- [ ] nNfY **-** init writes the yaml-language-server schema comment into TODO.yaml
+  - **Priority**: low
+  - **Tags**: cli
+
+- [ ] MGqJ **-** Move .xc/config to ~/.local/state/ so the repository holds no tool state
+  - **Priority**: medium
+  - **Tags**: cli
+
+- [ ] vv6J **-** Execute next as default instead of list
+  - **Priority**: high
+  - **Tags**: v0.2, cli
+
+- [ ] zlqe **-** Allow setting/filtering priority using virtual tags: +H +M +L
+  - **Priority**: high
+  - **Tags**: v0.2, cli
+
+- [ ] uh7F **-** Prettify success message
+  - **Priority**: low
+  - **Tags**: v0.2, cli, design
+
+- [ ] wp0Y **-** Review and normalize notations in all outputs. I.E.: ':wp0Y' instead of '#wp0Y'
+  - **Priority**: high
+  - **Tags**: v0.1.1, cli, bug
+
+- [ ] Dime **-** Evaluate rendering descriptions as markdown
+  - **Priority**: low
+  - **Tags**: v0.2, cli, design
+
+- [ ] p2FU **-** Evaluate shades per tags
+  - **Priority**: low
+  - **Tags**: cli, design
+
+- [ ] ELEt **-** Evaluate using globably tools from the env when available (Brewfile) instead of duplicating tools installation on mise.toml
+  - **Priority**: low
+  - **Tags**: deps, mise
+
 # Actors
 
 # Comments
