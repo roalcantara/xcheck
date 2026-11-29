@@ -103,6 +103,8 @@ cargo-binstall = "1.27.0"
 dprint = "0.65.0"
 hk = { version = "2.13.0", workflow = "release.yml" }
 ls-lint = "2.3.2"
+# Generates docs/usage.md from xc.usage.kdl (hk's usage-md step).
+usage = "7.4.1"
 "npm:jscpd" = "5.4.3"
 # Lints DESIGN.md against the DESIGN.md format (google-labs-code/design.md).
 "npm:@google/design.md" = "0.4.0"
