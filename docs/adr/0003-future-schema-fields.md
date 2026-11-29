@@ -47,7 +47,7 @@ Warnings for any work done before 8NUT:
 - Do not extend Markdown to hold them.
 - `depends: []` (what `-:` leaves) and an absent `depends` both mean "no dependencies"; readers must treat them the
   same.
-- The word grammar's names are the schema's names, so renaming a field means renaming a word and updating DESIGN.md.
+- The word grammar's names are the schema's names, so renaming a field means renaming a word and updating docs/cli.md.
 - A change to the YAML shape updates `docs/schema/todo.schema.json` in the same commit.
 
 ## Alternatives considered

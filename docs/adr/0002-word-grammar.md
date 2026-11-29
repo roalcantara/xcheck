@@ -15,8 +15,9 @@ that vocabulary there and then met a different one in `add` and `update`.
 8NUT will evolve the whole CLI later. The grammar decided here is meant to be what it builds on, so it belongs in
 `xc-core`, shared by every command that reads a word, rather than in one command's parser.
 
-The design, its review and the alternatives it weighed are in
-[the grammar design](../superpowers/specs/2026-11-28-word-grammar-design.md).
+Prior art weighed: Taskwarrior (whose field names the schema already uses, so its long forms are adopted as is),
+GitHub search (`-` before a whole qualifier excludes it; `no:` for missing fields; sort as a word), GitLab quick
+actions (a bare removal clears all), and todo.txt and dstask (sigil order).
 
 ## Decision
 
@@ -31,7 +32,8 @@ The design, its review and the alternatives it weighed are in
 - On `add`, unknown words are description text. On `update`, a near miss (a word that starts like sugar but misses its
   pattern), a `key:value` with an unknown key, `no:` and `sort:` are errors, so a typo never renames a task. The
   messages are `'<word>' is not a valid word; quote it with -d to set the description` and
-  `'<word>' only works in next` (as changed in 55ebe43).
+  `'<word>' only works in next`.
+- In `next`, a typo can only narrow the list, never widen it: a word that matches nothing gives `No tasks found.`.
 - `nx` keeps its old lenient meaning for loose words: when the strict pattern does not match, `+x` and `@x` still match
   any text after the sign, so the grammar changes no filter that worked before.
 - Weeks are ISO: they start on Monday. Named dates are uppercase after `+` and lowercase after `due:` / `wait:`.
@@ -40,12 +42,20 @@ The design, its review and the alternatives it weighed are in
   word leaves it unchanged.
 - Setting the same field twice — two words, or a flag and a word — is an error before any write.
 
+Not part of the grammar: natural-language dates (`in 2 days`, `next friday`), relative durations (`due:3d`), times on
+named dates, recurrence, Jira-style commit-message commands (`PROJ-1 #done`), and assigning actors.
+
+Words never eat description text: `C++`, `+1`, `:)`, `ratio 3:1`, URLs and `e-mail` stay in the description.
+
 ## Alternatives considered
 
 - **`&ID`, `=N`, `!N` for dependencies and urgency.** Rejected: `&` is the shell's background operator, `=` triggers
   zsh path expansion, and `!` is history expansion even inside double quotes.
 - **`;16`, `[16`, `]16`, `{16`, `|16`, `?16`, `.16` for urgency.** Rejected: each is a shell or glob character, or
-  reads as something else (`.` starts a decimal).
+  reads as something else (`.` starts a decimal). The full list of rejected signs, tested in zsh: `&` `=` `!` `;` `|`
+  `[` `?` `^` `*` `~` `#` `.`.
+- **`#tag`.** Rejected: `#` starts a comment in bash, and in zsh with `interactive_comments`; IDs also print as `#aaaa`.
+- **`%` for a milestone, as in GitLab.** Set aside: urgency is set more often than a milestone, so `%N` is urgency.
 - **One quoted string holding all the words.** Rejected: it loses the shell completion that already worked, and makes
   every word depend on the user's quoting.
 - **todo.txt's `+project @context`.** Rejected: it is the reverse of what `nx` had already shipped, and of dstask and
@@ -59,7 +69,7 @@ The design, its review and the alternatives it weighed are in
 
 ## Consequences
 
-- [DESIGN.md](../../DESIGN.md) is the reference: its `add`, `update` and `next` sections hold the tables and the exact
+- [docs/cli.md](../cli.md) is the reference: its `add`, `update` and `next` sections hold the tables and the exact
   wording, and they must change with any new word. This ADR records why, not what.
 - The sigils and long forms are reserved for 8NUT to keep or replace deliberately; a later session should not invent a
   second spelling beside them.
