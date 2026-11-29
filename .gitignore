@@ -1,0 +1,32 @@
+/target/
+/tmp/
+
+.DS_Store
+
+# Brainstorming prototypes and temporary visual assets
+/.superpowers/
+
+# Machine-local settings.
+/mise.local.toml
+
+# Local agent worktrees, never committed.
+/.delta/
+
+# fnox: local overrides, never committed.
+/fnox.local.toml
+/.fnox.local.toml
+
+# Local state of the code graph tools (tools/graph/README.md), never committed.
+/graphify-out/
+/.code-review-graph/
+/.gortex/
+
+# Local agent skills, never committed.
+# Installed via `skills experimental_install --yes --project`
+.agents/skills/*
+
+# The locked release tooling (.github/release/), installed by `mise run release`.
+node_modules/
+
+# Design specs and implementation plans stay local: only the decisions they produce reach the public docs.
+/docs/superpowers/

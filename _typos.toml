@@ -1,0 +1,23 @@
+[files]
+extend-exclude = [
+  ".mise/",
+  "crates/*/tests/snapshots/",
+  "crates/*/tests/fixtures/",
+  "target/",
+  "*.lock",
+  ".github/release/package-lock.json",
+]
+
+[default.extend-words]
+# Part of xc's `en-cours` status alias (French for "in progress").
+cours = "cours"
+# Terminal UI library named in the quality-tooling plan and spec.
+ratatui = "ratatui"
+
+[default.extend-identifiers]
+ratatui = "ratatui"
+Ratatui = "Ratatui"
+
+[default]
+# xc task IDs are random base62 (TODO.md: "- [ ] foNb **-** …"); never words.
+extend-ignore-re = ["[0-9A-Za-z]{4} \\*\\*-\\*\\*"]

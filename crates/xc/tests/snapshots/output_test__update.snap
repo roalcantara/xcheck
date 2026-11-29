@@ -1,0 +1,19 @@
+---
+source: crates/xc/tests/output_test.rs
+expression: "transcript(dir.path(), commands)"
+---
+$ xc update aaaa -d Renamed -p high --tag docs --due 2026-12-01
+code: 0
+--- stdout
+✓ Updated task #aaaa
+--- stderr
+
+$ xc show aaaa
+code: 0
+--- stdout
+Task #aaaa: Renamed
+  Status: Todo
+  Priority: High
+  Tags: docs
+  Due: 2026-12-01
+--- stderr

@@ -1,0 +1,15 @@
+---
+source: crates/xc/tests/output_test.rs
+expression: "transcript(dir.path(), commands)"
+---
+$ xc list -s done
+code: 0
+--- stdout
+No tasks found.
+--- stderr
+
+$ xc list -s done --json
+code: 0
+--- stdout
+[]
+--- stderr

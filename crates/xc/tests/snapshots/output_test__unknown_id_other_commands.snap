@@ -1,0 +1,27 @@
+---
+source: crates/xc/tests/output_test.rs
+expression: "transcript(dir.path(), commands)"
+---
+$ xc update zzzz -d x
+code: 1
+--- stdout
+--- stderr
+error: task #zzzz not found
+
+$ xc start zzzz
+code: 1
+--- stdout
+--- stderr
+error: task #zzzz not found
+
+$ xc status zzzz --set done
+code: 1
+--- stdout
+--- stderr
+error: task #zzzz not found
+
+$ xc meta zzzz get k
+code: 1
+--- stdout
+--- stderr
+error: task #zzzz not found

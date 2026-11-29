@@ -1,0 +1,9 @@
+---
+source: crates/xc/tests/output_test.rs
+expression: "transcript(dir.path(), commands)"
+---
+$ xc add Third task -p urgent
+code: 1
+--- stdout
+--- stderr
+error: invalid priority 'urgent'. Valid values: low, medium, high, none

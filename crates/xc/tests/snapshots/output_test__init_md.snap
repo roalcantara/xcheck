@@ -1,0 +1,9 @@
+---
+source: crates/xc/tests/output_test.rs
+expression: "transcript(dir.path(), commands)"
+---
+$ xc init --md --project demo
+code: 0
+--- stdout
+✓ Initialized project tasks in [DIR]
+--- stderr

@@ -1,0 +1,12 @@
+---
+source: crates/xc/tests/output_test.rs
+expression: "transcript(dir.path(), commands)"
+---
+$ xc show bbbb
+code: 0
+--- stdout
+Task #bbbb: Second task
+  Status: Todo
+  Priority: High
+  Tags: setup, docs
+--- stderr

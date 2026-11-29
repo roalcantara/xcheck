@@ -1,0 +1,25 @@
+---
+source: crates/xc/tests/output_test.rs
+expression: "transcript(dir.path(), commands)"
+---
+$ xc status aaaa --set blocked --reason Waiting
+code: 0
+--- stdout
+✓ Task #aaaa status set to Blocked
+--- stderr
+
+$ xc stop aaaa
+code: 0
+--- stdout
+✓ Task #aaaa marked as todo
+--- stderr
+
+$ xc show aaaa
+code: 0
+--- stdout
+Task #aaaa: First task
+  Status: Todo
+  Priority: Medium
+  Tags: setup
+  Blocked reason: Waiting
+--- stderr

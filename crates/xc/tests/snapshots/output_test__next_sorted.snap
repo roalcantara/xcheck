@@ -1,0 +1,12 @@
+---
+source: crates/xc/tests/output_test.rs
+expression: "transcript_with_env(dir.path(), &[&[\"nx\", \"sort:due+,urgency-\"]],\n&[(\"XC_TODAY\", \"2026-11-28\")])"
+---
+$ xc nx sort:due+,urgency-
+code: 0
+--- stdout
+cccc	L	2026-11-30		Earlier high urgency
+bbbb	H	2026-11-30		Earlier low urgency
+aaaa	M	2026-12-05		Later task
+dddd				No due date
+--- stderr

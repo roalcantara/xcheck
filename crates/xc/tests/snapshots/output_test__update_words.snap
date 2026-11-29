@@ -1,0 +1,20 @@
+---
+source: crates/xc/tests/output_test.rs
+expression: "transcript_with_env(dir.path(), cmds, &[(\"XC_TODAY\", \"2026-11-28\")])"
+---
+$ xc update aaaa +ux -+bug @acme.ops +TOMORROW %5 -a Moved after review -s in-progress
+code: 0
+--- stdout
+✓ Updated task #aaaa, with annotation
+--- stderr
+
+$ xc show aaaa
+code: 0
+--- stdout
+Task #aaaa: First task
+  Status: InProgress
+  Tags: ux
+  Due: 2026-11-29
+  Metadata:
+    urgency: 5
+--- stderr

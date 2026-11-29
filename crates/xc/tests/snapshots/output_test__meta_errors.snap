@@ -1,0 +1,21 @@
+---
+source: crates/xc/tests/output_test.rs
+expression: "transcript(dir.path(), commands)"
+---
+$ xc meta aaaa get missing
+code: 1
+--- stdout
+--- stderr
+error: metadata key 'missing' not set on task #aaaa
+
+$ xc meta aaaa frob key
+code: 1
+--- stdout
+--- stderr
+error: unknown meta action 'frob'. Use set, get, or unset
+
+$ xc meta aaaa set key
+code: 1
+--- stdout
+--- stderr
+error: value required for `meta set <key> <value>`

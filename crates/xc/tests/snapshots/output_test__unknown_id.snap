@@ -1,0 +1,21 @@
+---
+source: crates/xc/tests/output_test.rs
+expression: "transcript(dir.path(), commands)"
+---
+$ xc done zzzz
+code: 1
+--- stdout
+--- stderr
+error: task #zzzz not found
+
+$ xc show zzzz
+code: 1
+--- stdout
+--- stderr
+error: task #zzzz not found
+
+$ xc delete zzzz
+code: 1
+--- stdout
+--- stderr
+error: task #zzzz not found

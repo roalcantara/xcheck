@@ -1,0 +1,10 @@
+---
+source: crates/xc/tests/output_test.rs
+expression: "transcript(dir.path(), commands)"
+---
+$ xc tags
+code: 0
+--- stdout
+  docs               1
+  setup              2
+--- stderr

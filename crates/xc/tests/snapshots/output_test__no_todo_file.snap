@@ -1,0 +1,9 @@
+---
+source: crates/xc/tests/output_test.rs
+expression: "transcript(dir.path(), commands)"
+---
+$ xc list
+code: 1
+--- stdout
+--- stderr
+error: no TODO file found in directory

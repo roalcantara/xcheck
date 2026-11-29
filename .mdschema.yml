@@ -1,0 +1,16 @@
+structure:
+  - heading:
+      pattern: '# .*'
+    children:
+      - heading: '## Install'
+      - heading: '## Quick start'
+      - heading: '## Quick reference'
+      - heading: '## Formats'
+      - heading: '## For agents'
+      - heading: '## Acknowledgements'
+        children:
+          - heading: '### Inspiration'
+          - heading: '### Built on'
+      - heading: '## Contributing'
+      - heading: '## License'
+        optional: true

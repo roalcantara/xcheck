@@ -1,0 +1,9 @@
+---
+source: crates/xc/tests/output_test.rs
+expression: "transcript(dir.path(), commands)"
+---
+$ xc status aaaa --set nope
+code: 1
+--- stdout
+--- stderr
+error: invalid status 'nope'. Valid values: todo, in-progress, done, blocked

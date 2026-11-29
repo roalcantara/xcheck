@@ -1,0 +1,15 @@
+---
+source: crates/xc/tests/output_test.rs
+expression: "transcript(dir.path(), commands)"
+---
+$ xc init --md
+code: 1
+--- stdout
+--- stderr
+error: TODO file already exists. Use --force to overwrite.
+
+$ xc init --md --force
+code: 0
+--- stdout
+✓ Initialized project tasks in [DIR]
+--- stderr

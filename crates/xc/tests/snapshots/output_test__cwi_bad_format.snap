@@ -1,0 +1,9 @@
+---
+source: crates/xc/tests/output_test.rs
+expression: "transcript(dir.path(), commands)"
+---
+$ xc cwi toml
+code: 1
+--- stdout
+--- stderr
+error: format must be 'yaml', 'md', or 'both'

@@ -1,0 +1,10 @@
+---
+source: crates/xc/tests/output_test.rs
+expression: "transcript(dir.path(), commands)"
+---
+$ xc list --tasks
+code: 0
+--- stdout
+[Todo] [Medium] aaaa — First task
+[Todo] [High] bbbb — Second task
+--- stderr

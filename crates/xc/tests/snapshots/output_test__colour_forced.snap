@@ -1,0 +1,12 @@
+---
+source: crates/xc/tests/output_test.rs
+expression: "transcript_with_env(dir.path(), &[&[\"list\"]], &[(\"CLICOLOR_FORCE\", \"1\")])"
+---
+$ xc list
+code: 0
+--- stdout
+[1mID    [0m [1mSTATUS      [0m [1mPRIORITY  [0m [1mTITLE                         [0m [1mTAGS[0m
+[38;2;115;122;162m──────────────────────────────────────────────────────────────────────[39m
+#[1maaaa [0m [38;2;192;202;245mTodo        [39m [38;2;224;175;104mMedium    [39m First task                     [38;2;3;255;210msetup[39m
+#[1mbbbb [0m [38;2;192;202;245mTodo        [39m [38;2;255;158;100mHigh      [39m Second task                    [38;2;3;255;210msetup, docs[39m
+--- stderr

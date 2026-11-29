@@ -1,0 +1,18 @@
+---
+source: crates/xc/tests/output_test.rs
+expression: "transcript(dir.path(), commands)"
+---
+$ xc status aaaa --set en-cours
+code: 0
+--- stdout
+✓ Task #aaaa status set to InProgress
+--- stderr
+
+$ xc show aaaa
+code: 0
+--- stdout
+Task #aaaa: First task
+  Status: InProgress
+  Priority: Medium
+  Tags: setup
+--- stderr

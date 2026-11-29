@@ -1,0 +1,19 @@
+---
+source: crates/xc/tests/output_test.rs
+expression: "transcript(dir.path(), commands)"
+---
+$ xc add Third task -p low -t a,b -d 2026-12-01 --position src/x.rs:1
+code: 0
+--- stdout
+✓ Added task #[ID] "Third task"
+--- stderr
+
+$ xc list
+code: 0
+--- stdout
+ID     STATUS       PRIORITY   TITLE                          TAGS
+──────────────────────────────────────────────────────────────────────
+#aaaa  Todo         Medium     First task                     setup
+#bbbb  Todo         High       Second task                    setup, docs
+#[ID]  Todo         Low        Third task                     a, b
+--- stderr

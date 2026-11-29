@@ -1,0 +1,20 @@
+---
+source: crates/xc/tests/output_test.rs
+expression: "redact(&out, dir.path())"
+---
+$ xc add Fix login redirect +bug @acme.web +EOW %16 :aaaa
+code: 0
+--- stdout
+✓ Added task #[ID] "Fix login redirect"
+--- stderr
+
+$ xc show [ID]
+code: 0
+--- stdout
+Task #[ID]: Fix login redirect
+  Status: Todo
+  Tags: bug
+  Due: 2026-11-29
+  Metadata:
+    urgency: 16
+--- stderr

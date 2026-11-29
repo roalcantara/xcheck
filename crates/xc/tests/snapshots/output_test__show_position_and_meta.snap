@@ -1,0 +1,70 @@
+---
+source: crates/xc/tests/output_test.rs
+expression: "transcript(dir.path(), commands)"
+---
+$ xc update aaaa --position src/x.rs:1
+code: 0
+--- stdout
+✓ Updated task #aaaa
+--- stderr
+
+$ xc meta aaaa set count 3
+code: 0
+--- stdout
+✓ Set metadata count for task #aaaa
+--- stderr
+
+$ xc meta aaaa set flag true
+code: 0
+--- stdout
+✓ Set metadata flag for task #aaaa
+--- stderr
+
+$ xc meta aaaa get count
+code: 0
+--- stdout
+3
+--- stderr
+
+$ xc show aaaa
+code: 0
+--- stdout
+Task #aaaa: First task
+  Status: Todo
+  Priority: Medium
+  Tags: setup
+  Position: src/x.rs:1
+  Metadata:
+    count: 3
+    flag: true
+--- stderr
+
+$ xc show aaaa --json
+code: 0
+--- stdout
+{
+  "id": "aaaa",
+  "status": "Todo",
+  "description": "First task",
+  "due": null,
+  "actors": [],
+  "comments": [],
+  "blocked_reason": null,
+  "tags": [
+    "setup"
+  ],
+  "priority": "Medium",
+  "created": null,
+  "position": "src/x.rs:1",
+  "meta": {
+    "count": 3,
+    "flag": true
+  }
+}
+--- stderr
+
+$ xc meta aaaa rm flag
+code: 0
+--- stdout
+✓ Removed metadata flag from task #aaaa
+--- stderr

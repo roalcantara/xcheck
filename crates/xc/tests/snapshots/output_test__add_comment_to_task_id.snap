@@ -1,0 +1,20 @@
+---
+source: crates/xc/tests/output_test.rs
+expression: "transcript(dir.path(), commands)"
+---
+$ xc add --task-id aaaa -c A note
+code: 0
+--- stdout
+✓ Added comment to task #aaaa
+--- stderr
+
+$ xc show aaaa
+code: 0
+--- stdout
+Task #aaaa: First task
+  Status: Todo
+  Priority: Medium
+  Tags: setup
+  Comments:
+    #[ID] A note
+--- stderr

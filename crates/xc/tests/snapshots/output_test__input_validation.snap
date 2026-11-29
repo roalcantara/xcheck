@@ -1,0 +1,84 @@
+---
+source: crates/xc/tests/output_test.rs
+expression: "redact(&out, dir.path())"
+---
+$ xc add Line one
+- [ ] evil **-** Injected
+code: 1
+--- stdout
+--- stderr
+error: description must be a single line
+
+$ xc add --task-id aaaa -c a
+b
+code: 1
+--- stdout
+--- stderr
+error: comment must be a single line
+
+$ xc status aaaa --set blocked --reason a
+b
+code: 1
+--- stdout
+--- stderr
+error: reason must be a single line
+
+$ xc update aaaa --position a
+b
+code: 1
+--- stdout
+--- stderr
+error: position must be a single line
+
+$ xc update aaaa --due a
+b
+code: 1
+--- stdout
+--- stderr
+error: due must be a single line
+
+$ xc update aaaa -t a
+b
+code: 1
+--- stdout
+--- stderr
+error: tags must be a single line
+
+$ xc meta aaaa set k
+x v
+code: 1
+--- stdout
+--- stderr
+error: meta key must be a single line
+
+$ xc meta aaaa set k a
+b
+code: 1
+--- stdout
+--- stderr
+error: meta value must be a single line
+
+$ xc meta aaaa set a:b v
+code: 1
+--- stdout
+--- stderr
+error: meta keys cannot contain ':'
+
+$ xc init --md --project a
+b
+code: 1
+--- stdout
+--- stderr
+error: project must be a single line
+
+$ xc init --md --project a --> b
+code: 1
+--- stdout
+--- stderr
+error: project name cannot contain '-->'
+
+$ xc init --yaml --md
+code: 1
+--- stdout
+--- stderr
+error: choose one of --yaml, --md or --both

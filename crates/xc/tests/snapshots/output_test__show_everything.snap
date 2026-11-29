@@ -1,0 +1,43 @@
+---
+source: crates/xc/tests/output_test.rs
+expression: "transcript(dir.path(), commands)"
+---
+$ xc update aaaa --due 2026-12-01 --position top
+code: 0
+--- stdout
+✓ Updated task #aaaa
+--- stderr
+
+$ xc status aaaa --set blocked --reason Waiting on review
+code: 0
+--- stdout
+✓ Task #aaaa status set to Blocked
+--- stderr
+
+$ xc meta aaaa set owner alice
+code: 0
+--- stdout
+✓ Set metadata owner for task #aaaa
+--- stderr
+
+$ xc add --task-id aaaa -c First comment
+code: 0
+--- stdout
+✓ Added comment to task #aaaa
+--- stderr
+
+$ xc show aaaa
+code: 0
+--- stdout
+Task #aaaa: First task
+  Status: Blocked
+  Priority: Medium
+  Tags: setup
+  Due: 2026-12-01
+  Blocked reason: Waiting on review
+  Position: top
+  Metadata:
+    owner: "alice"
+  Comments:
+    #[ID] First comment
+--- stderr

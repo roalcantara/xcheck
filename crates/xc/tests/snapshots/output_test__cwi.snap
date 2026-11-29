@@ -1,0 +1,27 @@
+---
+source: crates/xc/tests/output_test.rs
+expression: "transcript(dir.path(), commands)"
+---
+$ xc cwi
+code: 0
+--- stdout
+Current working format: MdOnly
+--- stderr
+
+$ xc cwi both
+code: 0
+--- stdout
+✓ Switched working format to Both
+--- stderr
+
+$ xc cwi yaml
+code: 0
+--- stdout
+✓ Switched working format to YamlOnly
+--- stderr
+
+$ xc cwi md
+code: 0
+--- stdout
+✓ Switched working format to MdOnly
+--- stderr

@@ -1,0 +1,68 @@
+{
+  "version": 2,
+  "skills": {
+    "crafting-effective-readmes": {
+      "source": "softaworks/agent-toolkit",
+      "commit": "3027f20f3181758385a1bb8c022d4041dfb4de84",
+      "sourceType": "github",
+      "skillPath": "skills/crafting-effective-readmes/SKILL.md",
+      "computedHash": "e4c5a3ec30f44906b1333d2f6d27011b50631bf024295cb068f422382fdb5b5a"
+    },
+    "documentation-and-adrs": {
+      "source": "addyosmani/agent-skills",
+      "commit": "e997ac5b9a74eab332d5e9793bb38a38c8cfdd74",
+      "sourceType": "github",
+      "skillPath": "skills/documentation-and-adrs/SKILL.md",
+      "computedHash": "deb39d7c8157563bc14a48f0d22003c82f4d8370b69c96efde476fe12318d188"
+    },
+    "find-skills": {
+      "source": "vercel-labs/skills",
+      "commit": "e7fd0e9e52f029fe87729d8185cb8caf7049f678",
+      "sourceType": "github",
+      "skillPath": "skills/find-skills/SKILL.md",
+      "computedHash": "7bc223e2aafbdbf6e50ea243ba6ef67fe432bb069ab439fea0390795dac0bf7f"
+    },
+    "hk-configure": {
+      "source": "jdx/hk",
+      "commit": "6880d48fa1341753b4682a7e2c95f0ef4cf078f9",
+      "sourceType": "github",
+      "skillPath": "skills/hk-configure/SKILL.md",
+      "computedHash": "4ab401468d36ced141bf3c2106ca6bc9ecc5fe63348ee516755aaefad7c7daac"
+    },
+    "hk-debug": {
+      "source": "jdx/hk",
+      "commit": "6880d48fa1341753b4682a7e2c95f0ef4cf078f9",
+      "sourceType": "github",
+      "skillPath": "skills/hk-debug/SKILL.md",
+      "computedHash": "8870d5b07963a5dadb687733ba68f06396b24bc882bbf99b3a393737ee31eb84"
+    },
+    "mise-expert": {
+      "source": "samhvw8/dot-claude",
+      "commit": "28c76162116d2eedab131c0e1548fdc76a2999f7",
+      "sourceType": "github",
+      "skillPath": "skills/mise-expert/SKILL.md",
+      "computedHash": "58656090d07ab395904ac470f71cc54fb2584871d823dcac4d39f078e43f6d1d"
+    },
+    "rust-best-practices": {
+      "source": "apollographql/skills",
+      "commit": "8d0129fdc96a1b80d999a6682e48fc11e137dc09",
+      "sourceType": "github",
+      "skillPath": "skills/rust-best-practices/SKILL.md",
+      "computedHash": "7e12e68aa50152eb7ba9ea1f88ca5380c846ea0175f8ab6788bb79b7faf12ca0"
+    },
+    "rust-testing": {
+      "source": "affaan-m/ECC",
+      "commit": "4adeee6732a12d1540f49a4d50a38ce8c97f9a53",
+      "sourceType": "github",
+      "skillPath": "skills/rust-testing/SKILL.md",
+      "computedHash": "4a16853504a8d9ee1af3abb29e4db9b506ddc46f5ef6bafff45193a1a1a1e520"
+    },
+    "usage": {
+      "source": "jdx/usage",
+      "commit": "45c7e4cbbb5421d909ec546e89ed7ca8e15c896a",
+      "sourceType": "github",
+      "skillPath": "skills/usage/SKILL.md",
+      "computedHash": "40fd4f82da1bfe12ce9d274085e34bc68b5e2f4df9f6218f18fa23a1366bd508"
+    }
+  }
+}

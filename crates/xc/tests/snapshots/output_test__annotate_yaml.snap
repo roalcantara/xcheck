@@ -1,0 +1,27 @@
+---
+source: crates/xc/tests/output_test.rs
+expression: "transcript_with_env(y.path(),\n&[&[\"start\", \"aaaa\", \"-a\", \"picked up\"], &[\"stop\", \"aaaa\", \"-a\", \"paused\"],\n&[\"done\", \"aaaa\", \"-a\", \"shipped\"], &[\"done\", \"aaaa\"],],\n&[(\"XC_TODAY\", \"2026-11-28\")])"
+---
+$ xc start aaaa -a picked up
+code: 0
+--- stdout
+✓ Task #aaaa marked as in-progress, with annotation
+--- stderr
+
+$ xc stop aaaa -a paused
+code: 0
+--- stdout
+✓ Task #aaaa marked as todo, with annotation
+--- stderr
+
+$ xc done aaaa -a shipped
+code: 0
+--- stdout
+✓ Task #aaaa marked as done, with annotation
+--- stderr
+
+$ xc done aaaa
+code: 0
+--- stdout
+✓ Task #aaaa marked as done
+--- stderr

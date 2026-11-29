@@ -1,0 +1,9 @@
+---
+source: crates/xc/tests/output_test.rs
+expression: "transcript(dir.path(), commands)"
+---
+$ xc stop bbbb
+code: 0
+--- stdout
+✓ Task #bbbb marked as todo
+--- stderr

@@ -1,0 +1,17 @@
+---
+source: crates/xc/tests/output_test.rs
+expression: "transcript(dir.path(), commands)"
+---
+$ xc delete bbbb
+code: 0
+--- stdout
+✓ Deleted task #bbbb
+--- stderr
+
+$ xc list
+code: 0
+--- stdout
+ID     STATUS       PRIORITY   TITLE                          TAGS
+──────────────────────────────────────────────────────────────────────
+#aaaa  Todo         Medium     First task                     setup
+--- stderr

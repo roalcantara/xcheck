@@ -1,0 +1,21 @@
+---
+source: crates/xc/tests/output_test.rs
+expression: "transcript(dir.path(), commands)"
+---
+$ xc add
+code: 1
+--- stdout
+--- stderr
+error: task description is required (e.g. `xc add "Task description"`)
+
+$ xc add --task-id aaaa
+code: 1
+--- stdout
+--- stderr
+error: comment text is required when specifying --task-id
+
+$ xc add --task-id zzzz -c x
+code: 1
+--- stdout
+--- stderr
+error: task #zzzz not found

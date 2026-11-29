@@ -1,0 +1,33 @@
+---
+source: crates/xc/tests/output_test.rs
+expression: "transcript(dir.path(), commands)"
+---
+$ xc start aaaa
+code: 0
+--- stdout
+✓ Task #aaaa marked as in-progress
+--- stderr
+
+$ xc list -s in-progress
+code: 0
+--- stdout
+ID     STATUS       PRIORITY   TITLE                          TAGS
+──────────────────────────────────────────────────────────────────────
+#aaaa  InProgress   Medium     First task                     setup
+--- stderr
+
+$ xc list -s in_progress
+code: 0
+--- stdout
+ID     STATUS       PRIORITY   TITLE                          TAGS
+──────────────────────────────────────────────────────────────────────
+#aaaa  InProgress   Medium     First task                     setup
+--- stderr
+
+$ xc list -s en-cours
+code: 0
+--- stdout
+ID     STATUS       PRIORITY   TITLE                          TAGS
+──────────────────────────────────────────────────────────────────────
+#aaaa  InProgress   Medium     First task                     setup
+--- stderr

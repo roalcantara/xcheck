@@ -1,0 +1,21 @@
+---
+source: crates/xc/tests/output_test.rs
+expression: "transcript(dir.path(), commands)"
+---
+$ xc meta aaaa set owner ro
+code: 0
+--- stdout
+✓ Set metadata owner for task #aaaa
+--- stderr
+
+$ xc meta aaaa get owner
+code: 0
+--- stdout
+ro
+--- stderr
+
+$ xc meta aaaa unset owner
+code: 0
+--- stdout
+✓ Removed metadata owner from task #aaaa
+--- stderr

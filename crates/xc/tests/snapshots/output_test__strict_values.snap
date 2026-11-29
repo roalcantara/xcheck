@@ -1,0 +1,49 @@
+---
+source: crates/xc/tests/output_test.rs
+expression: "transcript(dir.path(), commands)"
+---
+$ xc add X -p urgent
+code: 1
+--- stdout
+--- stderr
+error: invalid priority 'urgent'. Valid values: low, medium, high, none
+
+$ xc update aaaa -p none
+code: 0
+--- stdout
+✓ Updated task #aaaa
+--- stderr
+
+$ xc show aaaa
+code: 0
+--- stdout
+Task #aaaa: First task
+  Status: Todo
+  Tags: setup
+--- stderr
+
+$ xc list -s nope
+code: 1
+--- stdout
+--- stderr
+error: invalid status 'nope'. Valid values: todo, in-progress, done, blocked
+
+$ xc list -p none
+code: 0
+--- stdout
+ID     STATUS       PRIORITY   TITLE                          TAGS
+──────────────────────────────────────────────────────────────────────
+#aaaa  Todo         -          First task                     setup
+--- stderr
+
+$ xc list -p urgent
+code: 1
+--- stdout
+--- stderr
+error: invalid priority 'urgent'. Valid values: low, medium, high, none
+
+$ xc status aaaa --set in_progress
+code: 0
+--- stdout
+✓ Task #aaaa status set to InProgress
+--- stderr
