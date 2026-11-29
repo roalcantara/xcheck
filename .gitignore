@@ -24,6 +24,12 @@
 # Local agent skills, never committed.
 # Installed via `skills experimental_install --yes --project`
 .agents/skills/*
+# Except the code-graph skills (tools/graph/README.md), which belong to this repository: .claude/skills links here,
+# and GitHub cannot unpack the repository for its local action while that link is broken.
+!.agents/skills/debug-issue/
+!.agents/skills/explore-codebase/
+!.agents/skills/refactor-safely/
+!.agents/skills/review-changes/
 
 # The locked release tooling (.github/release/), installed by `mise run release`.
 node_modules/
