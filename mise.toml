@@ -104,6 +104,8 @@ dprint = "0.65.0"
 hk = { version = "2.13.0", workflow = "release.yml" }
 ls-lint = "2.3.2"
 "npm:jscpd" = "5.4.3"
+# Lints DESIGN.md against the DESIGN.md format (google-labs-code/design.md).
+"npm:@google/design.md" = "0.4.0"
 pinact = "5.0.2"
 "pipx:commit-check" = "2.21.0"
 # Installs pipx tools from their locks in .mise/locks (mise needs uv >= 0.12.10 for that).

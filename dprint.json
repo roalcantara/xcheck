@@ -10,6 +10,7 @@
     "crates/*/tests/snapshots/**",
     "crates/*/tests/fixtures/**",
     "TODO.md",
+    "docs/usage.md",
     ".github/release/package-lock.json",
     ".mise/**",
     ".claude/settings.local.json",

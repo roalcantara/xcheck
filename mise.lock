@@ -213,6 +213,12 @@ url = "https://nodejs.org/dist/v26.13.1/node-v26.13.1-linux-x64.tar.gz"
 checksum = "sha256:aec2514ea1ceb2ba52455e9ec65986f6749a06dd759e5db2a72e6889668c9735"
 url = "https://nodejs.org/dist/v26.13.1/node-v26.13.1-darwin-arm64.tar.gz"
 
+[[tools."npm:@google/design.md"]]
+version = "0.4.0"
+aube = { path = ".mise/locks/npm-google-design-md/0.4.0", digest = "sha256:1603bcb7b7f649e38764d165f45fb39e0c557d01bcdb67c9ed9efd12de16aa63" }
+backend = "npm:@google/design.md"
+specifiers = ["0.4.0"]
+
 [[tools."npm:jscpd"]]
 version = "5.4.3"
 aube = { path = ".mise/locks/npm-jscpd/5.4.3", digest = "sha256:2e1793140644f9a9aabf23cce4c37111bd06e8caecc5dc9dcdf8fb11de793713" }

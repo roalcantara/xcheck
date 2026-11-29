@@ -17,7 +17,7 @@ local binary_excludes = List(
 local pinact_token = #"PINACT_GITHUB_TOKEN="${PINACT_GITHUB_TOKEN:-${GITHUB_TOKEN:-$(mise token github --raw 2>/dev/null)}}" "#
 
 // Fixtures and snapshots are authored or recorded byte for byte: one owner each, never a formatter.
-local generated = List("crates/*/tests/snapshots/**/*", "crates/*/tests/fixtures/**/*", ".mise/**/*")
+local generated = List("crates/*/tests/snapshots/**/*", "crates/*/tests/fixtures/**/*", ".mise/**/*", "docs/usage.md")
 
 // Rust sources and the manifests that decide what they compile against.
 local rust_inputs = List("**/*.rs", "**/Cargo.toml", "Cargo.lock", "rust-toolchain.toml", "clippy.toml")
@@ -204,7 +204,18 @@ local baseline_steps = new Mapping<String, Step> {
     }
     // Layout guard: a new top-level folder is a deliberate architectural decision.
     ["root-layout"] {
-        check = #"extra=$(git ls-files | cut -s -d/ -f1 | sort -u | grep -v -x -E '\.agents|\.claude|\.github|\.mise|assets|crates|docs|tools' || true); [ -z "$extra" ] || { echo "unexpected top-level folder (README, Project Structure): $extra"; exit 1; }"#
+        check = #"extra=$(git ls-files | cut -s -d/ -f1 | sort -u | grep -v -x -E '\.agents|\.claude|\.github|\.mise|assets|crates|docs|tools' || true); [ -z "$extra" ] || { echo "unexpected top-level folder: $extra (allowed: .agents .claude .github .mise assets crates docs tools; a new one is an architectural decision, add it to hk.pkl's root-layout step)"; exit 1; }"#
+    }
+    // DESIGN.md follows the DESIGN.md format (DESIGN.md); the linter fails on errors, warnings are reported.
+    ["design-md"] {
+        glob = List("DESIGN.md")
+        check = "mise exec -- design.md lint DESIGN.md > /dev/null"
+    }
+    // docs/usage.md is generated from xc.usage.kdl and must match it.
+    ["usage-md"] {
+        glob = List("xc.usage.kdl", "docs/usage.md")
+        check = #"mise exec -- usage generate markdown --file xc.usage.kdl --out-file - | diff -u docs/usage.md - || { echo "docs/usage.md is stale: run hk fix --all"; exit 1; }"#
+        fix = "mise exec -- usage generate markdown --file xc.usage.kdl --out-file docs/usage.md"
     }
 }
 

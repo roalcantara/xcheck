@@ -8,5 +8,5 @@ joined by the task check, chosen from ten proposals when the project started.
   Coral `#F43F5E`; status hues todo `#A1A1AA`, in progress `#F43F5E`, done `#22C55E`, blocked `#E11D48`.
 - Typography: Cabinet Grotesk for display, Instrument Sans or Satoshi for text, Geist Mono or JetBrains Mono for code.
 
-The CLI's terminal colours are defined separately, in [DESIGN.md](../../DESIGN.md); this palette is not applied to
-them yet.
+The CLI's terminal colours are TokyoNight Storm, in [DESIGN.md](../../DESIGN.md); this palette is for the mark, not
+the output (ADR 0005).

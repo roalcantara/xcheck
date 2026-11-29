@@ -26,7 +26,7 @@ holds the CLI binary (argument parsing, commands, completion, and terminal outpu
 
 See [AGENTS.md — Repository map](AGENTS.md#repository-map) for the full folder layout,
 [AGENTS.md — Core engineering rules](AGENTS.md#core-engineering-rules) for crate-purity boundaries,
-[CONTEXT.md](CONTEXT.md) for vocabulary, and [DESIGN.md](DESIGN.md) for the CLI output contract.
+[CONTEXT.md](CONTEXT.md) for vocabulary, and [DESIGN.md](DESIGN.md) for how output looks and [docs/cli.md](docs/cli.md) for what each command does.
 
 ## Standards, testing and releases
 
