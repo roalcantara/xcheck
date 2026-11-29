@@ -1,11 +1,30 @@
 # xcheck
 
-> **Zero ceremony. Dual-format. Git-native task management for developers and AI coding agents.**
+Zero ceremony. Dual-format. Tasks in Git, for developers and coding agents.
 
-`xc` is a dual-format project task engine maintaining bidirectional, lossless synchronicity between human-readable Markdown
-(`TODO.md`) and structured YAML (`TODO.yaml`).
+[![License](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+[![CI](https://img.shields.io/github/actions/workflow/status/roalcantara/xcheck/ci.yml)](https://github.com/roalcantara/xcheck/actions)
 
-## Install
+## About
+
+`xc` keeps a project's tasks in its repository as plain files: `TODO.md` for people reading a pull request,
+`TODO.yaml` for tools, or both kept in lossless sync. There is no server or account; Git is the history and the review.
+Unlike a Markdown checklist it has structure an agent can query, and unlike a database-backed tracker every task stays
+a readable line in a diff.
+
+## Features
+
+- **Three format modes**, all saved atomically: Markdown only, YAML only, or dual-write, where `TODO.yaml` is
+  authoritative and `TODO.md` is regenerated from it. Switch any time with `xc cwi <yaml|md|both>`.
+- **Lossless YAML**: unknown keys survive every round-trip; typed `meta`, annotations, projects, dependencies and wait
+  dates live in `TODO.yaml`, described by [docs/schema/todo.schema.json](docs/schema/todo.schema.json).
+- **One word grammar** for `add`, `update` and `next`: `+tag`, `@project`, `+EOW`, `%16`, `:ID`, `no:due`,
+  `sort:due+`.
+- **`next`**: the open tasks, in progress first, then by urgency, in a true-colour table; `--raw` for plain text.
+- **For agents**: `--json` on `list`, `show` and `next` (pure JSON, empty stderr), and random four-character IDs
+  (`zOaU`) that rarely collide across branches.
+
+## Installation
 
 From a Brewfile (Homebrew Bundle), or with cargo directly:
 
@@ -17,11 +36,16 @@ cargo "xc", source: "https://github.com/roalcantara/xcheck?tag=vX.Y.Z"
 cargo install --locked --git https://github.com/roalcantara/xcheck --tag vX.Y.Z xc
 ```
 
-Releases, their binaries and their notes (the changelog) are on the
-[releases page](https://github.com/roalcantara/xcheck/releases). From a checkout: `cargo install --locked --path crates/xc`.
-A build from source reports version `0.0.0`; the release binaries report their own.
+Release binaries and their notes (the changelog) are on the
+[releases page](https://github.com/roalcantara/xcheck/releases). A build from source reports version `0.0.0`; the
+release binaries report their own.
 
-## Quick start
+### Requirements
+
+- Rust 1.91 or newer to build from source.
+- For the coloured output: a 24-bit colour terminal with a dark theme ([DESIGN.md](DESIGN.md#overview)).
+
+## Usage
 
 ```bash
 xc init --md --project my-project
@@ -29,10 +53,9 @@ xc add "Ship the first release" -t setup -p high
 xc list
 ```
 
-## Quick reference
+### More Examples
 
-IDs in the examples are placeholders: use the ones your `add` prints. The lines run in order against an empty
-directory.
+IDs below are placeholders: use the ones your `add` prints. The lines run in order against an empty directory.
 
 ```bash
 xc init --yaml --project my-project              # start a task list (--md, --both)
@@ -45,7 +68,6 @@ xc nx @web -+someday no:due sort:due+            # project, exclusion, missing f
 xc start Ab12                                    # mark in progress
 xc done Ef56 -a "Shipped"                        # mark done, with a note
 xc show Cd34 --json                              # one task as JSON
-xc list --json                                   # every task as JSON
 xc meta Ab12 set effort 3                        # typed key-value
 xc cwi both                                      # switch format mode (yaml, md, both)
 ```
@@ -60,59 +82,58 @@ xc cwi both                                      # switch format mode (yaml, md,
 | `:ID`       | `depends:ID` (or comma list)          | `-:ID` removes one; `-:` clears all      |
 | —           | `priority:H\|M\|L\|high\|medium\|low` | `priority:` clears it                    |
 
-Named dates, sorting and the error messages are specified in [DESIGN.md](DESIGN.md#next-also-nx); the YAML shape is
-described by [docs/schema/todo.schema.json](docs/schema/todo.schema.json).
+## Documentation
 
-## Formats
-
-`xc` supports three format modes, all saved with atomic writes:
-
-- **Markdown only (`TODO.md`)**: human-readable checklist that diffs cleanly in pull requests.
-- **YAML only (`TODO.yaml`)**: structured store supporting typed `meta`, annotations, and extra fields (`project`,
-  `depends`, `wait`, plus any unknown keys, which round-trip unchanged). Described by
-  [docs/schema/todo.schema.json](docs/schema/todo.schema.json).
-- **Dual-write (`both`)**: keeps `TODO.yaml` and `TODO.md` in sync. `TODO.yaml` is the authoritative file and `TODO.md`
-  is regenerated from it.
-
-Switch format mode at any time with `xc cwi <yaml|md|both>`. Switching deletes the file no longer written so one
-source of truth remains, and switching to `md` refuses if the document holds fields Markdown cannot represent. See
-[DESIGN.md](DESIGN.md#files) for the full file contract.
-
-## For agents
-
-- **`--json` output**: `list`, `show` and `next` emit pure JSON on stdout with an empty stderr.
-- **Stable IDs**: tasks get random 4-character base62 IDs (`zOaU`) so tasks added on parallel Git branches rarely
-  collide.
-- **Lossless extra fields**: unknown YAML keys survive every round-trip.
-- **Repository instructions**: coding agents working on `xc` start at [AGENTS.md](AGENTS.md), with
-  [CONTEXT.md](CONTEXT.md) for vocabulary and [DESIGN.md](DESIGN.md) for the CLI output contract.
-
-## Acknowledgements
-
-### Inspiration
-
-- [todo.txt](https://todotxt.org/) and [todo.txt-cli](https://github.com/todotxt/todo.txt-cli) — words in the task line
-- [Taskwarrior](https://taskwarrior.org/) — field names, long forms, named dates, `sort:` suffixes, annotations and the
-  `LATER` value
-- [GitHub search syntax](https://docs.github.com/en/search-github/getting-started-with-searching-on-github/understanding-the-search-syntax) — `-qualifier` exclusion, `no:` and `sort:`
-- [GitLab quick actions](https://docs.gitlab.com/user/project/quick_actions/) — bare removal clears all
-- [dstask](https://github.com/naggie/dstask) — `@project +tag` order
-
-### Built on
-
-- [usage](https://usage.jdx.dev/) and [usage-rs](https://crates.io/crates/usage-rs) — CLI specification and shell
-  completion
-- [jiff](https://github.com/BurntSushi/jiff) — dates and calendars
-- [serde](https://serde.rs/) and [serde_yaml_ng](https://crates.io/crates/serde_yaml_ng) — task model serialisation and
-  YAML format
-- [insta](https://insta.rs/) — CLI snapshot testing
-- [mise](https://mise.jdx.dev/) — tool versions and project tasks
-- [hk](https://hk.jdx.dev/) — git hooks and quality gates
+- [docs/cli.md](docs/cli.md): what each command does, prints and exits with, named dates and sorting included.
+- [docs/usage.md](docs/usage.md): every flag and command, generated from [`xc.usage.kdl`](xc.usage.kdl).
+- [DESIGN.md](DESIGN.md): how the output looks. [PRODUCT.md](PRODUCT.md): why xc exists and what it will not become.
+- [CONTEXT.md](CONTEXT.md): vocabulary. [docs/adr/](docs/adr/): decisions and the alternatives they rejected.
+- Coding agents working on xc start at [AGENTS.md](AGENTS.md).
 
 ## Contributing
 
-See [CONTRIBUTING.md](CONTRIBUTING.md) for setup, architecture and how to make a change.
+Contributions are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md) for the workflow and architecture.
+
+### Development Setup
+
+```bash
+git clone https://github.com/roalcantara/xcheck && cd xcheck
+mise run setup
+```
+
+### Running Tests
+
+```bash
+mise run gate        # tests, clippy, build, hk checks, cargo-deny, docs
+mise run gate --fast # tests and clippy only
+```
+
+## Roadmap
+
+Planned work is tracked with xc itself in [TODO.md](TODO.md) (`xc list`).
+
+## Acknowledgments
+
+Inspiration:
+
+- [todo.txt](https://todotxt.org/) and [todo.txt-cli](https://github.com/todotxt/todo.txt-cli): words in the task line
+- [Taskwarrior](https://taskwarrior.org/): field names, long forms, named dates, `sort:` suffixes, annotations and the
+  `LATER` value
+- [GitHub search syntax](https://docs.github.com/en/search-github/getting-started-with-searching-on-github/understanding-the-search-syntax):
+  `-qualifier` exclusion, `no:` and `sort:`
+- [GitLab quick actions](https://docs.gitlab.com/user/project/quick_actions/): bare removal clears all
+- [dstask](https://github.com/naggie/dstask): `@project +tag` order
+
+Built on:
+
+- [usage](https://usage.jdx.dev/) and [usage-rs](https://crates.io/crates/usage-rs): CLI specification, shell
+  completion and the generated reference
+- [jiff](https://github.com/BurntSushi/jiff): dates and calendars
+- [serde](https://serde.rs/) and [serde_yaml_ng](https://crates.io/crates/serde_yaml_ng): the task model and YAML
+- [insta](https://insta.rs/): CLI snapshot testing
+- [mise](https://mise.jdx.dev/) and [hk](https://hk.jdx.dev/): tool versions, project tasks, git hooks and quality
+  gates
 
 ## License
 
-[MIT](LICENSE).
+xcheck is licensed under the MIT license. See the [`LICENSE`](LICENSE) file for more information.
