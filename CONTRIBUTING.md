@@ -11,6 +11,8 @@
 
 ## Development workflow
 
+Project changes (gates, tooling, skills, agent docs) follow the [project doctrine](docs/doctrine/README.md).
+
 | Command                                 | Reference                                                         |
 | --------------------------------------- | ----------------------------------------------------------------- |
 | `mise run setup`                        | [AGENTS.md — Setup](AGENTS.md#setup)                              |

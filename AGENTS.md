@@ -15,6 +15,9 @@
 - `assets/brand/`: the brand mark and palette.
 - `docs/adr/`: architecture decision records.
 - `docs/schema/`: JSON Schema of `TODO.yaml` (`todo.schema.json`), checked by `crates/xc-core/tests/schema_test.rs`.
+- `docs/doctrine/`: the project doctrine: stage map, catalogue of skills, tools, techniques and conventions, and record
+  templates. Project changes follow [docs/doctrine/README.md](docs/doctrine/README.md).
+- `docs/superpowers/`: tracked specs, plans, research notes and spikes ([ADR 0006](docs/adr/0006-tracked-specs-and-plans.md)).
 - `tools/graph/`: code graphs for agents (code-review-graph MCP server, Gortex, Graphify); `mise run graph`, see its
   README. Graph outputs are local state and never committed.
 - `PRODUCT.md`: why `xc` exists, users, principles, and anti-goals.
@@ -108,6 +111,9 @@ Do not run `xc cwi` or `xc init` here: they would change the repository to anoth
   CI ([ADR 0001](docs/adr/0001-releases.md)).
 
 ## Agent skills
+
+Decisions on skills, tools, techniques and conventions are recorded in the
+[catalogue](docs/doctrine/catalogue.md); this table lists what is installed today.
 
 Install or restore the lock-managed skills in `skills-lock.json` into `.agents/skills/`:
 
