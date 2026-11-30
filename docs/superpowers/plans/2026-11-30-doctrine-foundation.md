@@ -216,3 +216,38 @@ Expected: no output.
       `TODO.md`, commit `docs(doctrine): Record the Foundation retrospective`.
 - [ ] **Step 3: Pull request** — `git push -u origin chore/doctrine-foundation`; `gh pr create` with a body listing
       the redactions (Task 2) for the owner to approve. Do not merge.
+
+## Retrospective
+
+First use of [the template](../../doctrine/templates/retrospective.md), run by hand (the retrospective skill is still
+`evaluate`).
+
+### Actors surveyed
+
+- **Owner:** pending; asked when the pull request was opened, and recorded in the pull request.
+- **Executor (session agent):** the plan's checks assumed unpadded Markdown tables, which dprint pads; the privacy
+  sweep's scope collided with tracked text the owner had already published; formatting touched the local files as soon
+  as they stopped being ignored.
+- **Design reviewer (builder check):** the map named skills a fresh clone cannot install, the privacy rule had no
+  stated action for files that fail it, and spikes had no home.
+- **Branch reviewer:** nothing checks that the map and the catalogue agree, and nothing checks relative links; the map's
+  row order and the run order differed.
+
+### What slowed us
+
+- Checks written against the raw Markdown instead of the formatted Markdown.
+- Three questions that only surfaced at review (install source, failing files, spike location).
+
+### Where the doctrine was wrong or silent
+
+- Silent on how the retrospective reaches the owner, who is an actor but not a session participant.
+- Silent on keeping the map and the catalogue consistent; draft 0 relies on review alone.
+- Silent on whether the map's row order is the run order (fixed: rows now run in order).
+
+### Actions
+
+- Edit in this pull request: the `retro` row now comes before `ship` in `docs/doctrine/README.md`.
+- Task `KkIi` (`process`): add a Markdown link check to hk.
+- Task `FV6x` (`process`): check in hk that the doctrine map and the catalogue agree.
+- Task `fbi5` (`process`): clean up the deferred minor findings from the Foundation review.
+- For the skills audit: the retrospective skill search must cover surveying an owner who is not in the session.
