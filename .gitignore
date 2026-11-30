@@ -33,6 +33,3 @@
 
 # The locked release tooling (.github/release/), installed by `mise run release`.
 node_modules/
-
-# Design specs and implementation plans stay local: only the decisions they produce reach the public docs.
-/docs/superpowers/

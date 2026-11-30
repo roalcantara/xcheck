@@ -97,8 +97,9 @@ Do not run `xc cwi` or `xc init` here: they would change the repository to anoth
 
 ## Specs, plans and releases
 
-- Design specs and implementation plans go in `docs/superpowers/`, which is git-ignored: they stay on the machine.
-  Tracked files carry decisions, never the private examples or data a spec was worked out on.
+- Design specs, implementation plans, research notes and spikes go in `docs/superpowers/` and are tracked
+  ([ADR 0006](docs/adr/0006-tracked-specs-and-plans.md)). They never contain personal data, credentials or private
+  examples, only the lessons drawn from them.
 - When a spec is implemented, its non-goals, environment, rejected options and late decisions move in the same pull
   request into the document that owns them: [PRODUCT.md](PRODUCT.md), [DESIGN.md](DESIGN.md),
   [docs/cli.md](docs/cli.md) or an ADR in [docs/adr/](docs/adr/).
