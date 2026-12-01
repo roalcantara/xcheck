@@ -15,6 +15,9 @@
 - `assets/brand/`: the brand mark and palette.
 - `docs/adr/`: architecture decision records.
 - `docs/schema/`: JSON Schema of `TODO.yaml` (`todo.schema.json`), checked by `crates/xc-core/tests/schema_test.rs`.
+- `docs/doctrine/`: the project doctrine: stage map, catalogue of skills, tools, techniques and conventions, and record
+  templates. Project changes follow [docs/doctrine/README.md](docs/doctrine/README.md).
+- `docs/superpowers/`: tracked specs, plans, research notes and spikes ([ADR 0006](docs/adr/0006-tracked-specs-and-plans.md)).
 - `tools/graph/`: code graphs for agents (code-review-graph MCP server, Gortex, Graphify); `mise run graph`, see its
   README. Graph outputs are local state and never committed.
 - `PRODUCT.md`: why `xc` exists, users, principles, and anti-goals.
@@ -97,8 +100,9 @@ Do not run `xc cwi` or `xc init` here: they would change the repository to anoth
 
 ## Specs, plans and releases
 
-- Design specs and implementation plans go in `docs/superpowers/`, which is git-ignored: they stay on the machine.
-  Tracked files carry decisions, never the private examples or data a spec was worked out on.
+- Design specs, implementation plans, research notes and spikes go in `docs/superpowers/` and are tracked
+  ([ADR 0006](docs/adr/0006-tracked-specs-and-plans.md)). They never contain personal data, credentials, the contents of
+  private repositories or private examples, only the lessons drawn from them.
 - When a spec is implemented, its non-goals, environment, rejected options and late decisions move in the same pull
   request into the document that owns them: [PRODUCT.md](PRODUCT.md), [DESIGN.md](DESIGN.md),
   [docs/cli.md](docs/cli.md) or an ADR in [docs/adr/](docs/adr/).
@@ -107,6 +111,9 @@ Do not run `xc cwi` or `xc init` here: they would change the repository to anoth
   CI ([ADR 0001](docs/adr/0001-releases.md)).
 
 ## Agent skills
+
+Decisions on skills, tools, techniques and conventions are recorded in the
+[catalogue](docs/doctrine/catalogue.md); this table lists what is installed today.
 
 Install or restore the lock-managed skills in `skills-lock.json` into `.agents/skills/`:
 

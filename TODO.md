@@ -296,6 +296,18 @@
   - **Priority**: low
   - **Tags**: deps, mise
 
+- [ ] KkIi **-** Add a Markdown link check to hk
+  - **Priority**: medium
+  - **Tags**: process
+
+- [ ] FV6x **-** Check doctrine map and catalogue agree in hk
+  - **Priority**: medium
+  - **Tags**: process
+
+- [ ] fbi5 **-** Clean up the Foundation review's deferred minors
+  - **Priority**: medium
+  - **Tags**: process
+
 # Actors
 
 # Comments

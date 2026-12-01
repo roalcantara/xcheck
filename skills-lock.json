@@ -1,12 +1,26 @@
 {
   "version": 2,
   "skills": {
+    "commit-check": {
+      "source": "commit-check/commit-check",
+      "commit": "145bc187430e7e70c389690f3bf0e19ee01cf62e",
+      "sourceType": "github",
+      "skillPath": "skills/commit-check/SKILL.md",
+      "computedHash": "98360e7633a396dccf3017a86f18f70b77736d4a28defd396eb5aa19bfff8e82"
+    },
     "crafting-effective-readmes": {
       "source": "softaworks/agent-toolkit",
       "commit": "3027f20f3181758385a1bb8c022d4041dfb4de84",
       "sourceType": "github",
       "skillPath": "skills/crafting-effective-readmes/SKILL.md",
       "computedHash": "e4c5a3ec30f44906b1333d2f6d27011b50631bf024295cb068f422382fdb5b5a"
+    },
+    "create-technical-spike": {
+      "source": "github/awesome-copilot",
+      "commit": "2627be07471ad1e4c46561bc585b7ff5aa9c894c",
+      "sourceType": "github",
+      "skillPath": "skills/create-technical-spike/SKILL.md",
+      "computedHash": "0e79802116e6af7bf583f1cac6be656c8d00b41f6f2a4cdb7939191c746127e5"
     },
     "documentation-and-adrs": {
       "source": "addyosmani/agent-skills",
