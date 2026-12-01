@@ -15,6 +15,10 @@ updates:
     groups:
       cargo:
         patterns: ["*"]
+    # Major versions are ports, taken as TODO.md tasks; security updates still open pull requests.
+    ignore:
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
   - package-ecosystem: github-actions
     directories: [/, /.github/actions/*]
     schedule:
@@ -41,3 +45,7 @@ updates:
     groups:
       release:
         patterns: ["*"]
+    # Major versions are ports, taken as TODO.md tasks; security updates still open pull requests.
+    ignore:
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
