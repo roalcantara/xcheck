@@ -20,8 +20,6 @@ env:
   CI: true
   CARGO_TERM_COLOR: always
   MISE_LOCKED: "true"
-  # Tools in mise.toml that no CI job runs: the code graphs, the bun they run on, and fnox (tools/graph/README.md).
-  MISE_DISABLE_TOOLS: bun,github:zzet/gortex,pipx:code-review-graph,pipx:graphifyy,fnox
 
 jobs:
   gate:

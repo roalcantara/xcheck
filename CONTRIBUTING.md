@@ -17,7 +17,7 @@ Project changes (gates, tooling, skills, agent docs) follow the [project doctrin
 | --------------------------------------- | ----------------------------------------------------------------- |
 | `mise run setup`                        | [AGENTS.md — Setup](AGENTS.md#setup)                              |
 | `mise run gate` / `hk check --all`      | [AGENTS.md — Validation](AGENTS.md#validation)                    |
-| `mise run graph setup`                  | [tools/graph/README.md](tools/graph/README.md)                    |
+| `mise run graph setup` (opt-in)         | [tools/graph/README.md](tools/graph/README.md#opt-in)             |
 | `mise doctor project`                   | [tools/graph/README.md](tools/graph/README.md#health-diagnostics) |
 | `mise run release -- --dry-run --no-ci` | [ADR 0001](docs/adr/0001-releases.md)                             |
 

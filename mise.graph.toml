@@ -1,0 +1,95 @@
+# The code graphs for agents (tools/graph/README.md): an opt-in config environment, so a plain `mise install`, CI
+# and release jobs skip them. Opt in once per clone: printf 'env = ["graph"]\n' > .miserc.local.toml
+# Lock with the environment on (`MISE_ENV=graph mise lock`): a plain `mise lock` prunes these entries from mise.lock.
+
+# Code graph health (tools/graph/README.md): mise doctor project.
+[doctor.checks.graph_crg_installed]
+description = "code-review-graph is installed and on PATH"
+run = "command -v code-review-graph >/dev/null 2>&1"
+hint = "Opt in to the graph environment (tools/graph/README.md), then run `mise install`."
+timeout = "1s"
+
+[doctor.checks.graph_crg_version]
+description = "code-review-graph matches the pinned version"
+run = '''
+  expected=$(grep -E '"pipx:code-review-graph"[[:space:]]*=[[:space:]]*"[^"]+"' mise.graph.toml | sed -E 's/.*"([^"]+)".*/\1/' | head -n1)
+  if [ -z "$expected" ]; then exit 0; fi
+  actual=$(code-review-graph --version 2>/dev/null || true)
+  printf '%s\n' "$actual" | grep -Eq "v?${expected//./\\.}([[:space:]]|$)"
+'''
+hint = "Align the installed CRG version with the one pinned in mise.graph.toml."
+timeout = "3s"
+
+[doctor.checks.graph_crg_repo]
+description = "CRG has initialized its repo graph directory"
+run = "test -d .code-review-graph"
+hint = "Run `mise run graph setup crg` to build the repository graph."
+timeout = "1s"
+
+[doctor.checks.graph_crg_mcp]
+description = "CRG is wired in .mcp.json"
+run = '''
+  test -f .mcp.json && grep -q '"code-review-graph"' .mcp.json
+'''
+hint = "`.mcp.json` is committed: restore it with `git checkout -- .mcp.json`."
+timeout = "1s"
+
+[doctor.checks.graph_crg_gitignore]
+description = "The repo ignores .code-review-graph"
+run = "git check-ignore -q .code-review-graph"
+hint = "Add `.code-review-graph/` to .gitignore."
+timeout = "1s"
+
+[doctor.checks.graph_gortex_installed]
+description = "gortex is installed and on PATH"
+run = "command -v gortex >/dev/null 2>&1"
+hint = "Opt in to the graph environment (tools/graph/README.md), then run `mise install`."
+timeout = "1s"
+
+[doctor.checks.graph_gortex_daemon]
+description = "Gortex daemon is running"
+run = "gortex daemon status >/dev/null 2>&1"
+hint = "Run `mise run graph setup gortex` or `gortex daemon start --detach` to bring the daemon online."
+timeout = "2s"
+
+[doctor.checks.graph_gortex_repo]
+description = "This repo is tracked by Gortex"
+run = 'gortex repos 2>/dev/null | grep -Fq "$PWD"'
+hint = "Run `mise run graph setup gortex` to track the repository."
+timeout = "2s"
+
+[doctor.checks.graph_graphify_installed]
+description = "graphify is installed and on PATH"
+run = "command -v graphify >/dev/null 2>&1"
+hint = "Opt in to the graph environment (tools/graph/README.md), then run `mise install`."
+timeout = "1s"
+
+[doctor.checks.graph_graphify_artifact]
+description = "Graphify output exists for this repo"
+run = "test -f graphify-out/graph.json"
+hint = "Run `mise run graph setup graphify` (code-only, no LLM) or `mise run graph build graphify --force` (full semantic build)."
+timeout = "1s"
+
+[doctor.checks.graph_graphify_gitignore]
+description = "The repo ignores graphify-out"
+run = "git check-ignore -q graphify-out"
+hint = "Add `graphify-out/` to .gitignore."
+timeout = "1s"
+
+[doctor.checks.graph_fnox_secrets]
+description = "fnox resolves the secrets in .fnox.toml (Graphify's --force pass needs an LLM key)"
+run = "fnox list -P default --sources >/dev/null 2>&1"
+hint = "Opt in to the graph environment, then run `mise install`; fnox reads password-store (`pass`): see .fnox.toml for the entries it expects."
+
+[tools]
+# Runs tools/graph/graph.ts, the `mise run graph` task.
+bun = "1.4.4"
+"github:zzet/gortex" = "0.64.11"
+"pipx:code-review-graph" = "2.4.0"
+"pipx:graphifyy" = "0.9.112"
+# Secrets for Graphify's LLM pass, resolved from password-store (.fnox.toml)
+fnox = "1.48.0"
+# Installs pipx tools from their locks in .mise/locks (mise needs uv >= 0.12.10 for that).
+uv = "0.13.9"
+# The interpreter the pipx tools run on: mise probes `python` on PATH before installing one (2026.10.7).
+python = "3.13.18"
