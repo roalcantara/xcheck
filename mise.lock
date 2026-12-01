@@ -295,12 +295,6 @@ backend = "pipx:code-review-graph"
 specifiers = ["2.4.0"]
 uv = { path = ".mise/locks/pipx-code-review-graph/2.4.0", digest = "sha256:b38914acb899b829a17735a1d5bf1c639b02def323320d4580ce5772db269777" }
 
-[[tools."pipx:commit-check"]]
-version = "2.21.0"
-backend = "pipx:commit-check"
-specifiers = ["2.21.0"]
-uv = { path = ".mise/locks/pipx-commit-check/2.21.0", digest = "sha256:a8754adcf17644a88f3ccac7e3c1c97776af3cb335fd505a925f7792e403cca7" }
-
 [[tools."pipx:graphifyy"]]
 version = "0.9.112"
 backend = "pipx:graphifyy"

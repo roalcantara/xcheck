@@ -108,7 +108,6 @@ usage = "7.4.1"
 # Lints DESIGN.md against the DESIGN.md format (google-labs-code/design.md).
 "npm:@google/design.md" = "0.4.0"
 pinact = "5.0.2"
-"pipx:commit-check" = "2.21.0"
 # Installs pipx tools from their locks in .mise/locks (mise needs uv >= 0.12.10 for that).
 uv = "0.13.9"
 # The interpreter the pipx tools run on: mise probes `python` on PATH before installing one (2026.10.7).
