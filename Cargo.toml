@@ -12,8 +12,8 @@ repository = "https://github.com/roalcantara/xcheck"
 [workspace.dependencies]
 fastrand = "2"
 insta = "1"
-jiff = "0.2"
-jsonschema = { version = "0.61.2", default-features = false }
+jiff = "1.0"
+jsonschema = { version = "0.63.2", default-features = false }
 owo-colors = { version = "4", features = ["supports-colors"] }
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
