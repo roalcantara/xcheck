@@ -1,6 +1,6 @@
 # Bare `xc` runs `next`, shipped as v0.1.0: design
 
-Date: 2026-12-14 · Size: a small change · Status: approved 2026-12-14 · Task: `#vv6J`
+Date: 2026-12-14 · Size: a small change · Status: approved 2026-12-14, mechanism amended with the plan · Task: `#vv6J`
 
 ## Intent
 
@@ -42,36 +42,35 @@ For the versions:
 
 For the change:
 
-1. **The parser's built-in default command, plus a guard for plain words.** Chosen by the owner. usage-rs supports it
-   directly, so filters and flags work with almost no code; the guard keeps typos as errors.
+1. **`next` is the default, with its filters and flags; plain words stay errors.** Chosen by the owner.
 2. **Only bare `xc` runs `next`; filters stay errors.** The smallest change, but `xc +cli` keeps failing.
 3. **As 2, with a clearer message.** Needs much the same code to recognise a filter, only to ask for `next` to be typed.
 
-The built-in default without the guard was tried in a throwaway build and ruled out: `xc dnoe vv6J` printed
-`No tasks found.` instead of an error, so a person or an agent could believe the task was done.
+How to build the first one changed after two throwaway builds:
+
+- **usage-rs's `default_subcommand`**, first proposed, was ruled out. Alone, it turns `xc dnoe vv6J` into
+  `No tasks found.`, so a person or an agent could believe the task was done. With a guard, `xc -+cli` still fails, the
+  parser's "similar subcommand" tips disappear, and `xc <Tab>` offers every tag and date next to the commands.
+- **Inserting `next` into the arguments before parsing**, only when they start with one of its filters or flags. Taken:
+  anything else reaches the parser untouched, so typos, tips, exit codes and completion stay as they are.
 
 ## The change
 
-- `XcCli` in `crates/xc/src/cli.rs` declares `default_subcommand = "next"`, `default_subcommand_flags` and
-  `default_subcommand_on_empty`. `default_command()` in `crates/xc/src/commands.rs` goes away. Everything runs through
-  the existing `next` branch, so terminal detection, `NO_COLOR` and `CLICOLOR_FORCE` apply unchanged.
-- The guard: when no command was typed, the first filter word must be a filter (a sigil word such as `@web`, `+cli` or
-  `-+cli`, or a `key:value` word). Otherwise xc exits 1 and prints no tasks. Later words may be plain text
-  (`xc @web login`). With `next` or `nx` typed, nothing changes.
-
-  ```text
-  $ xc nxt
-  error: unknown command 'nxt'. To search tasks, use: xc next nxt
-  ```
-
-  When a command has a similar name, the error also suggests it, as the parser does today.
-- Tests first: the `no_args_lists` snapshot becomes `no_args_runs_next`; `xc` and `xc next` print the same output with
-  the same exit code, piped and with `CLICOLOR_FORCE`; each filter and flag form works without `next`, also after `-f`;
-  `xc nxt` and `xc dnoe <id>` fail; existing errors (`xc --bogus`, `xc done` without an ID) stay; shell completion still
-  offers commands, and what it offers for `xc +` is checked.
-- `xc --help` marks `next` as `(default)`. `xc.usage.kdl` and `docs/usage.md` are regenerated.
-- `docs/cli.md`: "also bare `xc`" moves from `list` to `next`, with the filter rule and the new error.
-- Commit: `feat(cli): Run next when no command is given`. It is not marked as breaking: nothing has been released, so no
+- Bare `xc`: `default_command()` in `crates/xc/src/commands.rs` returns `Next` with no words, no sort and every flag
+  off. It goes through the existing `next` branch, so terminal detection, `NO_COLOR` and `CLICOLOR_FORCE` apply
+  unchanged.
+- Filters and flags: a new module, `crates/xc/src/implicit.rs`, inserts `next` when the first argument after
+  `-f`/`--file` and `next`'s own flags is a filter (`@web`, `-@web`, `+cli`, `-+cli`, `due:eom`, `no:due`, any
+  `key:value`), or when there are only such flags. Later words may be plain text (`xc @web login`).
+- Everything else is left to the parser. `xc nxt` keeps today's error, with its tips, and exit 2. An earlier draft added
+  a line to that error and exited 1: the line meant intercepting the parser's errors, which broke shell completion, and
+  `docs/cli.md` promises exit 2 for argument errors.
+- `:ID` and `%N` words are not filters in `next`, so they stay errors without it; `#8NUT` may use them.
+- `xc --help` describes `next` as the default command. `xc.usage.kdl` and `docs/usage.md` are regenerated.
+- Shell completion does not change: filters complete after `xc next`, not after bare `xc`.
+- `docs/cli.md`: "also bare `xc`" moves from `list` to `next`, with the filter rule.
+- Commits: `feat(cli): Run next when no command is given` and `feat(cli): Accept next's filters without naming it`.
+  They are not marked as breaking: nothing has been released, so no
   release user depends on the old default. Either way the version would be v0.1.0.
 
 Piped, bare `xc` now prints `next`'s tab-separated lines (open tasks only) instead of `list`'s table. Scripts that want
@@ -118,7 +117,6 @@ Agents diagnose and propose; only the owner deletes a tag or merges.
 
 ## Left to the builder
 
-- How the guard tells that no command was typed.
 - The tests' exact shape and where it sits among the existing integration tests.
 - The wording of the `docs/cli.md` headings.
 - If the first release shows a gap in ADR 0001, such as the recovery above, adding it there in a follow-up.
