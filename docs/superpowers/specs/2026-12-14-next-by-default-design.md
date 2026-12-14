@@ -62,6 +62,9 @@ How to build the first one changed after two throwaway builds:
 - Filters and flags: a new module, `crates/xc/src/implicit.rs`, inserts `next` when the first argument after
   `-f`/`--file` and `next`'s own flags is a filter (`@web`, `-@web`, `+cli`, `-+cli`, `due:eom`, `no:due`, any
   `key:value`), or when there are only such flags. Later words may be plain text (`xc @web login`).
+- Found in review: a command name right after the filters (`xc +cli done vv6J`), or as a `key:value` key
+  (`xc done:vv6J`), is a mistake, not a search, so it stays an error. Decisions:
+  [ADR 0007](../../adr/0007-next-by-default.md).
 - Everything else is left to the parser. `xc nxt` keeps today's error, with its tips, and exit 2. An earlier draft added
   a line to that error and exited 1: the line meant intercepting the parser's errors, which broke shell completion, and
   `docs/cli.md` promises exit 2 for argument errors.

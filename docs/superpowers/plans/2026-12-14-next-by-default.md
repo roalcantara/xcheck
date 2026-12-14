@@ -64,7 +64,7 @@ Each is pinned by a test in Task 2.
 
 - Produces: `default_command() -> Subcommand`, still called when `cli.command` is `None`.
 
-- [ ] **Step 1: Write the failing test** in `next_test.rs`
+- [x] **Step 1: Write the failing test** in `next_test.rs`
 
 ```rust
 #[test]
@@ -81,11 +81,11 @@ fn bare_xc_runs_next() {
 }
 ```
 
-- [ ] **Step 2: Run it**: `cargo nextest run -p xc bare_xc_runs_next`. Expected: FAIL on the `stdout` comparison.
-- [ ] **Step 3: Implement.** `default_command()` returns `Subcommand::Next(NextArgs { .. })` with `words` empty, `sort`
+- [x] **Step 2: Run it**: `cargo nextest run -p xc bare_xc_runs_next`. Expected: FAIL on the `stdout` comparison.
+- [x] **Step 3: Implement.** `default_command()` returns `Subcommand::Next(NextArgs { .. })` with `words` empty, `sort`
       `None` and the three flags `false`; its doc comment reads ``/// Bare `xc` runs `next`.`` In `cli.rs`, the `Next`
       variant's doc comment becomes `/// List open tasks by urgency (the default command)`.
-- [ ] **Step 4: Update the snapshot and the generated reference.** In `output_test.rs` rename the snapshot
+- [x] **Step 4: Update the snapshot and the generated reference.** In `output_test.rs` rename the snapshot
       `no_args_lists` to `no_args_runs_next`, delete `output_test__no_args_lists.snap`, then:
 
 ```bash
@@ -98,10 +98,10 @@ git status --short crates/xc/tests/snapshots
 Expected: one snapshot deleted, one added, no other changed. The new one lists `bbbb` (high) before `aaaa` (medium),
 tab-separated and without a header.
 
-- [ ] **Step 5: Update `docs/cli.md`.** The heading `list (also bare xc)` becomes `list`; `next (also nx)` becomes
+- [x] **Step 5: Update `docs/cli.md`.** The heading `list (also bare xc)` becomes `list`; `next (also nx)` becomes
       `next (also nx, and bare xc)`. Keep each heading's current backtick style.
-- [ ] **Step 6: Run** `cargo nextest run`. Expected: every test passes.
-- [ ] **Step 7: Commit** the named files: `feat(cli): Run next when no command is given`
+- [x] **Step 6: Run** `cargo nextest run`. Expected: every test passes.
+- [x] **Step 7: Commit** the named files: `feat(cli): Run next when no command is given`
 
 ### Task 2: Filters and flags work without `next`
 
@@ -116,7 +116,7 @@ tab-separated and without a header.
 - Produces: `Word::is_filter(&self) -> bool` (`#[must_use]`, `const`) in `xc_core::words`;
   `implicit::parse() -> Result<XcCli, String>`, where `Err` is text ready for stderr and means exit 2.
 
-- [ ] **Step 1: Write the failing unit test** in `words.rs`
+- [x] **Step 1: Write the failing unit test** in `words.rs`
 
 ```rust
 #[test]
@@ -130,10 +130,10 @@ fn is_filter_accepts_only_what_next_narrows_by() {
 }
 ```
 
-- [ ] **Step 2: Run it**: `cargo nextest run -p xc-core is_filter`. Expected: FAIL, no method `is_filter`.
-- [ ] **Step 3: Implement `Word::is_filter`.** True for `Project`, `NotProject`, `Tag`, `Untag`, `Date`, `NotDate`,
+- [x] **Step 2: Run it**: `cargo nextest run -p xc-core is_filter`. Expected: FAIL, no method `is_filter`.
+- [x] **Step 3: Implement `Word::is_filter`.** True for `Project`, `NotProject`, `Tag`, `Untag`, `Date`, `NotDate`,
       `Missing`, `Sort`, `Set` and `Meta`; false for the rest. Run Step 2 again. Expected: PASS.
-- [ ] **Step 4: Write the failing integration tests** in `next_test.rs`
+- [x] **Step 4: Write the failing integration tests** in `next_test.rs`
 
 ```rust
 #[test]
@@ -205,9 +205,9 @@ fn implied_next_respects_the_file_target() {
 }
 ```
 
-- [ ] **Step 5: Run them**: `cargo nextest run -p xc --test next_test`. Expected: `filters_and_flags_imply_next` and
+- [x] **Step 5: Run them**: `cargo nextest run -p xc --test next_test`. Expected: `filters_and_flags_imply_next` and
       `implied_next_respects_the_file_target` FAIL with exit 2; `mistyped_commands_stay_errors` passes and must stay so.
-- [ ] **Step 6: Implement `implicit.rs`.** Two functions, plus a helper for a flag's width if useful:
+- [x] **Step 6: Implement `implicit.rs`.** Two functions, plus a helper for a flag's width if useful:
 
   `fn next_position(args: &[&OsStr]) -> Option<usize>` takes the arguments without the program name, returns where to
   insert `next`, or `None` to leave them alone. Walk from the left:
@@ -228,11 +228,11 @@ fn implied_next_respects_the_file_target() {
   the program name. Empty text means a help or version request: fall back to `Ok(XcCli::parse())` on the original
   arguments, which exits with today's error.
 
-- [ ] **Step 7: Use it in `main.rs`.** Replace `XcCli::parse()` with `implicit::parse()`; on `Err`, write the text to
+- [x] **Step 7: Use it in `main.rs`.** Replace `XcCli::parse()` with `implicit::parse()`; on `Err`, write the text to
       stderr through a writer and return `ExitCode::from(2)`.
-- [ ] **Step 8: Run** `cargo nextest run`. Expected: all pass, with no snapshot changed and `completion_offers_values`
+- [x] **Step 8: Run** `cargo nextest run`. Expected: all pass, with no snapshot changed and `completion_offers_values`
       still green.
-- [ ] **Step 9: Update `docs/cli.md`**, in the `next` section after its first paragraph:
+- [x] **Step 9: Update `docs/cli.md`**, in the `next` section after its first paragraph:
 
 ```markdown
 The command name is optional before a filter or a flag: `xc @web`, `xc +cli`, `xc -l`, `xc --json`. The first word must
@@ -240,7 +240,7 @@ be a filter; a plain word is read as a command, so `xc nxt` is an error (exit 2)
 `xc next login`. `:ID` and `%N` words also need `next`.
 ```
 
-- [ ] **Step 10: Commit** the named files: `feat(cli): Accept next's filters without naming it`
+- [x] **Step 10: Commit** the named files: `feat(cli): Accept next's filters without naming it`
 
 ### Task 3: Align the backlog with real versions
 
@@ -248,7 +248,7 @@ be a filter; a plain word is read as a command, so `xc nxt` is an error (exit 2)
 
 - Modify: `TODO.md`, through `xc` only
 
-- [ ] **Step 1: Retag**
+- [x] **Step 1: Retag**
 
 ```bash
 xc() { cargo run -q -p xc -- "$@"; }
@@ -259,10 +259,10 @@ for id in izpo esxq 2pKq; do xc update "$id" +v0.1.1; done
 for id in 8NUT Q8Vq GDS5 z5Js eYxQ Dime; do xc update "$id" -+v0.2; done
 ```
 
-- [ ] **Step 2: Check**: `for v in v0.1.0 v0.1.1 v0.2; do echo "$v"; xc next "+$v" --raw | cut -f1; done`. Expected:
+- [x] **Step 2: Check**: `for v in v0.1.0 v0.1.1 v0.2; do echo "$v"; xc next "+$v" --raw | cut -f1; done`. Expected:
       `v0.1.0`: SXJ8. `v0.1.1`: wp0Y, izpo, esxq, 2pKq. `v0.2`: zlqe, zmch, YWKq, lTfk, OJnq, uh7F. `git diff TODO.md`
       touches only those tasks, and `#8NUT` keeps its two comments.
-- [ ] **Step 3: Commit** `TODO.md`: `chore(tasks): Match version tags to real releases`
+- [x] **Step 3: Commit** `TODO.md`: `chore(tasks): Match version tags to real releases`
 
 ### Task 4: Prove the branch, open the pull request
 

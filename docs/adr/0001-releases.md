@@ -53,4 +53,8 @@ version commit and dropping only the changelog keeps the failure above.
 - Releases push with the workflow's `GITHUB_TOKEN`, which starts no other workflow, so the audit runs inside `ci.yml`
   and gates the release instead of reacting to the tag.
 - A rejected tag push leaves nothing behind on `main`: rerun the workflow.
+- semantic-release pushes the tag before it publishes the release. If it stops in between, the version counts as
+  released and a rerun alone does nothing: the owner deletes the tag and any draft release, then reruns the failed jobs.
+- Every merge that ships is its own version, so a version is planned as one pull request, and version tags in `TODO.md`
+  hold only if the pull requests merge in that order.
 - `mise run release -- --dry-run --no-ci` previews the next release locally (`GITHUB_TOKEN=$(gh auth token)`).
