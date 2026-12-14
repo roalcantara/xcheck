@@ -98,9 +98,9 @@
   - **Priority**: high
   - **Tags**: v0.1.0, release
 
-- [ ] SXJ8 **-** Pin the dots Brewfile to v0.1.1, run brew bundle, adopt xc's completion, drop todo-cli (owner)
+- [ ] SXJ8 **-** Pin the dots Brewfile to v0.1.0, run brew bundle, adopt xc's completion, drop todo-cli (owner)
   - **Priority**: high
-  - **Tags**: v0.1.1, dots
+  - **Tags**: dots, v0.1.0
 
 - [x] OvZw **-** Audit every command against README and DESIGN.md
   - **Priority**: high
@@ -116,16 +116,16 @@
 
 - [ ] 8NUT **-** Design the CLI evolution
   - **Priority**: medium
-  - **Tags**: v0.2, design
+  - **Tags**: design
   - **Comments**: 1b4t, 5u9P
 
 - [ ] Q8Vq **-** Design the xc-core library API
   - **Priority**: medium
-  - **Tags**: v0.2, design
+  - **Tags**: design
 
 - [ ] GDS5 **-** Design a TUI
   - **Priority**: low
-  - **Tags**: v0.2, design
+  - **Tags**: design
 
 - [ ] tgxh **-** Freeze and document the --json schema, exit codes and file formats
   - **Priority**: high
@@ -230,11 +230,11 @@
 
 - [ ] z5Js **-** Tags containing commas survive the Markdown round-trip
   - **Priority**: low
-  - **Tags**: v0.2, format
+  - **Tags**: format
 
 - [ ] eYxQ **-** Keep YAML comments and formatting on round-trip
   - **Priority**: low
-  - **Tags**: v0.2, format
+  - **Tags**: format
 
 - [ ] OJnq **-** tags counts a duplicate tag once; meta unset reports an absent key
   - **Priority**: low
@@ -242,15 +242,15 @@
 
 - [ ] esxq **-** Reject meta keys TODO.md reads back as a task line or field ([ ] x, **Tags**)
   - **Priority**: low
-  - **Tags**: stable, core, bug
+  - **Tags**: stable, core, bug, v0.1.1
 
 - [ ] 2pKq **-** delete removes comments listed on the task, not only those linked by task_id (v0.1.0 TODO.md)
   - **Priority**: low
-  - **Tags**: stable, core, bug
+  - **Tags**: stable, core, bug, v0.1.1
 
 - [ ] izpo **-** Validate --due like the due: word so TODO.yaml always fits the schema
   - **Priority**: medium
-  - **Tags**: bug, cli
+  - **Tags**: bug, cli, v0.1.1
 
 - [ ] Dw8F **-** Add a colour setting: a user-selectable output palette
   - **Priority**: low
@@ -268,9 +268,9 @@
   - **Priority**: medium
   - **Tags**: cli
 
-- [ ] vv6J **-** Execute next as default instead of list
+- [x] vv6J **-** Execute next as default instead of list
   - **Priority**: high
-  - **Tags**: v0.2, cli
+  - **Tags**: cli, v0.1.0
 
 - [ ] zlqe **-** Allow setting/filtering priority using virtual tags: +H +M +L
   - **Priority**: high
@@ -286,7 +286,7 @@
 
 - [ ] Dime **-** Evaluate rendering descriptions as markdown
   - **Priority**: low
-  - **Tags**: v0.2, cli, design
+  - **Tags**: cli, design
 
 - [ ] p2FU **-** Evaluate shades per tags
   - **Priority**: low
