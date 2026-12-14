@@ -4,7 +4,7 @@ use crate::cli::XcCli;
 use std::ffi::{OsStr, OsString};
 use usage_rs::Flag;
 use usage_rs::diagnostic::{self, Style};
-use xc_core::words::lex;
+use xc_core::words::{Word, lex};
 
 /// Parses the process arguments, inserting `next` before a leading filter or one of its flags.
 ///
@@ -43,68 +43,90 @@ pub fn parse() -> Result<XcCli, String> {
 
 /// Where to insert `next` in the arguments without the program name, or `None` to leave them alone.
 ///
-/// A leading filter (`@web`, `+cli`, `due:eom`) or a flag of `next`'s own implies it. A plain word is read as a
-/// command, and anything unrecognised stays with the parser so its error and its tips survive.
+/// A leading filter (`@web`, `+cli`, `due:eom`) or a flag of `next`'s own implies it. Text may follow a filter, but a
+/// command name may not, nor a filter be keyed by one (`done:GWY9`): those are mistakes, and a search that finds nothing
+/// would hide them. Anything unrecognised stays with the parser, so its error and its tips survive.
 fn next_position(args: &[&OsStr]) -> Option<usize> {
     let root = XcCli::command();
     let next = root.subcommands.iter().find(|cmd| cmd.name == "next")?;
-    let mut first_flag = None;
+    let is_command = |name: &str| {
+        root.subcommands
+            .iter()
+            .any(|cmd| cmd.name == name || cmd.aliases.contains(&name))
+    };
+    let mut position = None;
+    let mut filtered = false;
     let mut index = 0;
-    while let Some(word) = args.get(index) {
-        let word = word.to_str()?;
-
-        if let Some(flag) = flag_named(word, root.flags) {
-            index = after_flag(args, index, word, flag)?;
+    while let Some(arg) = args.get(index) {
+        let arg = arg.to_str()?;
+        let is_sigil = arg.starts_with("-+") || arg.starts_with("-@");
+        if arg.starts_with('-') && arg != "--" && !is_sigil {
+            let flags = read_flags(arg, root.flags, next.flags)?;
+            if flags.any_of_next {
+                position.get_or_insert(index);
+            }
+            index += if flags.value_follows { 2 } else { 1 };
             continue;
         }
-        if let Some(flag) = flag_named(word, next.flags) {
-            first_flag.get_or_insert(index);
-            index = after_flag(args, index, word, flag)?;
-            continue;
-        }
-
-        if word.starts_with('-') && !word.starts_with("-+") && !word.starts_with("-@") {
+        let word = lex(arg);
+        if let Word::Text(name) | Word::Meta { key: name, .. } = &word
+            && is_command(name)
+        {
             return None;
         }
-        if !lex(word).is_filter() {
-            return None;
+        if !word.is_filter() {
+            return position.filter(|_| filtered);
         }
-        return Some(first_flag.unwrap_or(index));
+        filtered = true;
+        position.get_or_insert(index);
+        index += 1;
     }
-    first_flag
+    // Past the end, the last flag is missing its value.
+    position.filter(|_| index == args.len())
 }
 
-/// The flag `word` names, if any.
-fn flag_named<'f>(word: &str, flags: &'f [&'f Flag<'f>]) -> Option<&'f Flag<'f>> {
-    let long = word
-        .strip_prefix("--")
-        .map(|rest| rest.split_once('=').map_or(rest, |(name, _)| name));
-    let short = word.strip_prefix('-').and_then(|rest| rest.chars().next());
-    flags.iter().copied().find(|flag| {
-        long.is_some_and(|long| flag.longs.contains(&long))
-            || short.is_some_and(|short| flag.shorts.iter().any(|&b| char::from(b) == short))
+/// What one flag argument holds: `--long`, `--long=value`, or short flags, bundled (`-lf`) or with a value (`-fx`).
+struct Flags {
+    any_of_next: bool,
+    value_follows: bool,
+}
+
+/// Reads `arg` as flags of the root or of `next`, or `None` when it holds any other.
+fn read_flags(arg: &str, root: &[&Flag<'_>], next: &[&Flag<'_>]) -> Option<Flags> {
+    let find = |matches: &dyn Fn(&Flag<'_>) -> bool| {
+        let in_root = root
+            .iter()
+            .find(|flag| matches(flag))
+            .map(|flag| (flag.takes_value, false));
+        in_root.or_else(|| {
+            next.iter()
+                .find(|flag| matches(flag))
+                .map(|flag| (flag.takes_value, true))
+        })
+    };
+    if let Some(long) = arg.strip_prefix("--") {
+        let (name, attached) = long.split_once('=').map_or((long, false), |(name, _)| (name, true));
+        let (takes_value, any_of_next) = find(&|flag| flag.longs.contains(&name))?;
+        return Some(Flags {
+            any_of_next,
+            value_follows: takes_value && !attached,
+        });
+    }
+    let shorts = arg.strip_prefix('-').filter(|rest| !rest.is_empty())?.as_bytes();
+    let mut any_of_next = false;
+    for (at, short) in shorts.iter().enumerate() {
+        let (takes_value, of_next) = find(&|flag| flag.shorts.contains(short))?;
+        any_of_next |= of_next;
+        if takes_value {
+            // The rest of the argument, if any, is the value.
+            return Some(Flags {
+                any_of_next,
+                value_follows: at + 1 == shorts.len(),
+            });
+        }
+    }
+    Some(Flags {
+        any_of_next,
+        value_follows: false,
     })
-}
-
-/// The index of the word after the flag at `index`, or `None` when a value it needs is missing.
-fn after_flag(args: &[&OsStr], index: usize, word: &str, flag: &Flag<'_>) -> Option<usize> {
-    if flag.takes_value && !attached(word, flag) {
-        return args.get(index + 1).map(|_| index + 2);
-    }
-    Some(index + 1)
-}
-
-/// Whether `word` carries the flag's value in the same argument (`--file=x`, `-fx`).
-fn attached(word: &str, flag: &Flag<'_>) -> bool {
-    if let Some(rest) = word.strip_prefix("--") {
-        return flag.longs.iter().any(|long| rest.starts_with(&format!("{long}=")));
-    }
-    let Some(rest) = word.strip_prefix('-') else {
-        return false;
-    };
-    let mut chars = rest.chars();
-    let Some(first) = chars.next() else {
-        return false;
-    };
-    chars.next().is_some() && flag.shorts.iter().any(|&short| char::from(short) == first)
 }

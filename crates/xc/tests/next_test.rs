@@ -373,7 +373,7 @@ fn bare_xc_runs_next() {
 #[test]
 fn filters_and_flags_imply_next() {
     let dir = fixture_dir();
-    let cases: [(&[&str], &[&str]); 11] = [
+    let cases: [(&[&str], &[&str]); 14] = [
         (&["+series"], &["next", "+series"]),
         (&["-+series"], &["next", "-+series"]),
         (&["-@dots"], &["next", "-@dots"]),
@@ -385,6 +385,9 @@ fn filters_and_flags_imply_next() {
         (&["--sort=due"], &["next", "--sort=due"]),
         (&["-f", ".", "+series"], &["-f", ".", "next", "+series"]),
         (&["+series", "-f", "."], &["next", "+series", "-f", "."]),
+        (&["-lf", ".", "+series"], &["next", "-lf", ".", "+series"]),
+        (&["-lf."], &["next", "-lf."]),
+        (&["+series", "--", "account"], &["next", "+series", "--", "account"]),
     ];
     for (implied, named) in cases {
         let (implied_run, named_run) = (run_xc(dir.path(), implied, &[]), run_xc(dir.path(), named, &[]));
@@ -403,7 +406,7 @@ fn filters_and_flags_imply_next() {
 #[test]
 fn mistyped_commands_stay_errors() {
     let dir = fixture_dir();
-    let cases: [&[&str]; 15] = [
+    let cases: [&[&str]; 23] = [
         &["nxt"],
         &["dnoe", "bbbb"],
         &["bbbb"],
@@ -419,6 +422,15 @@ fn mistyped_commands_stay_errors() {
         &["--sort"],
         &["-f"],
         &["+series", "--help"],
+        // A command after a filter, or joined to its ID, must not pass for a search that finds nothing.
+        &["+series", "done", "bbbb"],
+        &["@dots", "--raw", "add", "Fix login"],
+        &["+series", "nx"],
+        &["done:bbbb"],
+        &["+series", "--jsno"],
+        &["-lx"],
+        &["-lf"],
+        &["-"],
     ];
     for args in cases {
         let run = run_xc(dir.path(), args, &[]);

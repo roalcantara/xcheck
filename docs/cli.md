@@ -142,7 +142,8 @@ ascending.
 
 The command name is optional before a filter or a flag: `xc @web`, `xc +cli`, `xc -l`, `xc --json`. The first word must
 be a filter; a plain word is read as a command, so `xc nxt` is an error (exit 2), and searching for text needs
-`xc next login`. `:ID` and `%N` words also need `next`.
+`xc next login`. A command name right after the filters (`xc +cli done GWY9`) or as a filter's key (`xc done:GWY9`) is an
+error too. `:ID` and `%N` words also need `next` ([ADR 0007](adr/0007-next-by-default.md)).
 
 Filter words narrow the list:
 
