@@ -266,9 +266,9 @@ for id in 8NUT Q8Vq GDS5 z5Js eYxQ Dime; do xc update "$id" -+v0.2; done
 
 ### Task 4: Prove the branch, open the pull request
 
-- [ ] **Step 1:** `hk fix --all`, then `mise run gate`. Expected: green, and no change left except the owner's
+- [x] **Step 1:** `hk fix --all`, then `mise run gate`. Expected: green, and no change left except the owner's
       `.github/workflows/ci.yml`.
-- [ ] **Step 2: Rehearse the macOS builds**, with the `build` job's commands and output outside the repository:
+- [x] **Step 2: Rehearse the macOS builds**, with the `build` job's commands and output outside the repository:
 
 ```bash
 out=$(mktemp -d)
@@ -288,9 +288,9 @@ done
 
 Expected: both checksums `OK`, `file` names `arm64` and `x86_64`, and the last line is `xc 0.1.0`.
 
-- [ ] **Step 3: Confirm the version** from the commits: `git log --format=%s v0.0.1..HEAD | grep -E '^(feat|fix|perf)'`
-      prints exactly the two `feat(cli)` subjects. From `v0.0.1` that gives v0.1.0.
-- [ ] **Step 4: Push the branch and open the pull request**, once the owner agrees. The description states that merging
+- [x] **Step 3: Confirm the version** from the commits: `git log --format=%s v0.0.1..HEAD | grep -E '^(feat|fix|perf)'`
+      prints the two `feat(cli)` subjects and the review's `fix(cli)`. From `v0.0.1` that gives v0.1.0.
+- [x] **Step 4: Push the branch and open the pull request**, once the owner agrees. The description states that merging
       it releases v0.1.0, that it must not be squashed, and the recovery table from the spec. Expected: every check
       passes.
 
