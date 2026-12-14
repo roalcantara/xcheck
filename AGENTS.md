@@ -64,7 +64,8 @@ mise run gate
 
 It runs, in order, stopping at the first failure: `cargo nextest run`, `cargo test --doc`, `cargo clippy -D warnings`,
 `cargo build --release`, `hk check --all`, `cargo deny check`, and `cargo doc -D warnings`. `mise run gate --fast` runs
-only the first three. `mise run audit` adds the slow and release checks (coverage, full-history gitleaks, zizmor).
+only the first three. `mise run audit` runs all of the gate's checks plus the slow and release ones (coverage,
+full-history gitleaks, zizmor).
 
 ## Testing expectations
 

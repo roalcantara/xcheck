@@ -237,6 +237,11 @@ local candidate_steps = new Mapping<String, Step> {
         check = "RUSTDOCFLAGS='-D warnings' mise exec -- cargo doc --workspace --no-deps --locked"
         profiles = List("candidate")
     }
+    // nextest does not run them.
+    ["doctest"] {
+        check = "mise exec -- cargo test --doc --workspace --locked"
+        profiles = List("candidate")
+    }
     ["coverage"] {
         check = "mise exec -- cargo llvm-cov nextest --workspace --locked --summary-only"
         profiles = List("candidate")
