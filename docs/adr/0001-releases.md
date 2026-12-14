@@ -17,23 +17,25 @@ a lockfile; xc does the same from its first release.
 ## Decision
 
 semantic-release (`.releaserc.yml`) derives each release from the commits since the last tag. It tags `vX.Y.Z` and
-creates the GitHub Release, whose notes are the changelog, with three archives (macOS arm64 and x86-64, Linux x86-64)
-and their SHA-256 files. It pushes nothing to `main`: no changelog file, no version commit.
+creates the GitHub Release, whose notes are the changelog, with three archives (macOS arm64 and x86-64, Linux x86-64
+musl) and their SHA-256 files. It pushes nothing to `main`: no changelog file, no version commit.
 
 - **Version.** `Cargo.toml`, `Cargo.lock` and `xc.usage.kdl` stay at `0.0.0`. The CLI reports `XC_VERSION` when it is
   set at build time, else the manifest version. CI's build job sets it to the planned version, so release binaries
   report their release; a build from source reports `0.0.0`.
 - **Tooling.** semantic-release and its plugins come from the locked install in `.github/release/`
   (`npm ci --ignore-scripts`); `mise run release` runs it. Upgrading them is a lockfile change (Dependabot, weekly).
-- **Pipeline.** One workflow, `.github/workflows/ci.yml`, calling only mise tasks. Every pull request and push to
-  `main` runs four checks: `audit` on Linux (every check of `gate`, plus coverage, full-history gitleaks, zizmor and
-  deny), `gate` on macOS, `msrv` (the oldest Rust the manifest promises) and `install` (`cargo install` from the
-  checkout). The `ready` job, "Ready to merge", runs even after a failure and passes only when every check passed, so a
-  skipped job cannot count as one. On `main`, `plan` (a semantic-release dry run) and `build` start at once, and only
-  `release` waits for `ready`: when `plan` finds a version, `build` bakes it in and `release` publishes it. A run on
-  `main` is never cancelled once started; GitHub keeps one run waiting and replaces it with the newest, which loses
-  nothing because semantic-release reads every commit since the last tag. The Linux archive is built for musl, so it is
-  a self-contained program rather than one linked against the runner's C library.
+- **Pipeline.** One workflow, `.github/workflows/ci.yml`, whose checks call only mise tasks. Every pull request and
+  push to `main` runs four checks: `audit` on Linux (every check of `gate`, plus coverage, full-history gitleaks and
+  zizmor), `gate` on macOS, `msrv` (the oldest Rust the manifest promises) and `install` (`cargo install` from the
+  checkout). `build` packages the three archives and tries each one, on a pull request as version `0.0.0-ci`, so a
+  broken archive blocks the merge. The `ready` job, "Ready to merge", runs even after a failure and passes only when
+  every required job passed, so a skipped or cancelled job cannot count as one; the exception is `build` on `main`,
+  where a skip is allowed because a failed or empty `plan` costs the release, not the merge. On `main`, `plan` asks for
+  the version and `build` then bakes it in, and only `release` waits for `ready`. A run on `main` is never cancelled
+  once started; GitHub keeps one run waiting and replaces it with the newest, which loses nothing because
+  semantic-release reads every commit since the last tag. The Linux archive is built for musl, so it is a
+  self-contained program rather than one linked against the runner's C library.
 - **Merging.** Squash merging is off: semantic-release would read only the squash commit's title. Pull requests merge
   with a merge commit or a rebase. The owner merges every pull request, so every release is a merge the owner chose.
 
