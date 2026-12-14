@@ -312,6 +312,14 @@
   - **Priority**: low
   - **Tags**: deps
 
+- [ ] wYlS **-** Reject unknown flags in next instead of searching for them (xc next --jsno finds nothing, exit 0)
+  - **Priority**: medium
+  - **Tags**: bug, cli, v0.1.1
+
+- [ ] 2e0f **-** Show next's help for xc +tag --help and xc -l --help instead of an error
+  - **Priority**: low
+  - **Tags**: cli
+
 # Actors
 
 # Comments
