@@ -358,6 +358,19 @@ fn sort_word_and_flag_match() {
 }
 
 #[test]
+fn bare_xc_runs_next() {
+    let dir = fixture_dir();
+    for envs in [&[][..], &[("CLICOLOR_FORCE", "1"), ("COLUMNS", "120")][..]] {
+        let bare = run_xc(dir.path(), &[], envs);
+        let next = run_xc(dir.path(), &["next"], envs);
+        assert_eq!(bare.code, 0, "stderr: {}", bare.stderr);
+        assert_ne!(bare.stdout, "");
+        assert_eq!(bare.stdout, next.stdout);
+        assert_eq!(bare.stderr, next.stderr);
+    }
+}
+
+#[test]
 fn sort_conflict_errors() {
     let dir = fixture_dir();
     let both = run_xc(dir.path(), &["nx", "--sort", "due+", "sort:due+"], &[]);

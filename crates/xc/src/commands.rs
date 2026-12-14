@@ -143,14 +143,14 @@ fn today() -> Date {
         .unwrap_or_else(|| jiff::ZonedDateTime::now().date())
 }
 
-/// Bare `xc` lists tasks.
+/// Bare `xc` runs `next`.
 fn default_command() -> Subcommand {
-    Subcommand::List(crate::cli::ListArgs {
-        tasks: false,
-        status: None,
-        tag: None,
-        priority: None,
+    Subcommand::Next(crate::cli::NextArgs {
+        long: false,
+        raw: false,
         json: false,
+        sort: None,
+        words: Vec::new(),
     })
 }
 

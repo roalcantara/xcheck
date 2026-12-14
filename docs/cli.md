@@ -113,7 +113,7 @@ twice: <first> and <second>`, e.g. `description set twice: -d and words`, `due s
 cannot depend on itself (`task #<id> cannot depend on itself`), unknown dependencies error (`task #<id> not found`), and
 Markdown-only mode refuses writes to `project`, `depends`, `wait`, or `annotations` before any write.
 
-### `list` (also bare `xc`)
+### `list`
 
 ```text
 $ xc list
@@ -134,7 +134,7 @@ Filters: `-s` status (aliases below; errors on unknown values),
 
 `--json` prints a JSON array of task objects (shape under `show`).
 
-### next (also nx)
+### next (also nx, and bare xc)
 
 Lists open tasks (status not `Done`, and `wait` absent or not after today), `InProgress` first, then by
 `meta.urgency` descending (missing or non-numeric last), then priority `High`, `Medium`, `Low`, none, then ID
