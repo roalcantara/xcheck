@@ -1,10 +1,10 @@
-# CI and releases (docs/adr/0001-releases.md). The checks call the mise task a terminal does, so a check lives in one
-# place only.
+# CI and releases (docs/adr/0001-releases.md). A terminal can run the same commands: mise tasks for the checks and the
+# release, .github/package.sh for an archive, plain cargo for msrv and install.
 #
-#   linux ─ macos ─ msrv ─ install ─┐
-#                                   ├─ ready ─┐
-#   plan ─ build ───────────────────┘         ├─ release (main, when there is a version)
-#     └───────────────────────────────────────┘
+#   linux, macos, msrv, install ─┐
+#                                ├─ ready ─┐
+#   plan ─ build ────────────────┘         ├─ release (main, when there is a version)
+#     └────────────────────────────────────┘
 #
 # Every pull request and every push to main runs the four checks. A pull request, and a manual run on a branch, skips
 # plan and builds version 0.0.0-ci, so a release program is tried before one exists. On main, plan asks for the version
@@ -181,60 +181,8 @@ jobs:
       - name: Install the Rust toolchain
         run: rustup toolchain install
       - run: rustup target add "$TARGET"
-      # The binaries report the version they are released as; Cargo.toml stays at 0.0.0.
-      - run: cargo build --package xc --release --locked --target "$TARGET"
-        env:
-          XC_VERSION: ${{ needs.plan.outputs.version || '0.0.0-ci' }}
-      - name: Package archive
-        run: |
-          PKG_NAME="xc-v${VERSION}-${TARGET}"
-          mkdir -p "dist/${PKG_NAME}"
-          cp "target/${TARGET}/release/xc" "dist/${PKG_NAME}/"
-          cp README.md LICENSE "dist/${PKG_NAME}/"
-          tar -czf "dist/${PKG_NAME}.tar.gz" -C dist "${PKG_NAME}"
-          (cd dist && shasum -a 256 "${PKG_NAME}.tar.gz" > "${PKG_NAME}.tar.gz.sha256")
-      # What a user gets, tried the way they would: checksum, the version, a bare run against this checkout, and the
-      # program's own description.
-      - name: Unpack and try the program
-        shell: bash
-        run: |
-          set -euo pipefail
-
-          pkg="xc-v${VERSION}-${TARGET}"
-          # Checked where the archive is: the file inside names the archive by its bare name.
-          (cd dist && shasum -a 256 -c "${pkg}.tar.gz.sha256")
-
-          dir=$(mktemp -d)
-          trap 'rm -rf "$dir"' EXIT
-          tar -xzf "dist/${pkg}.tar.gz" -C "$dir"
-          prog="${dir}/${pkg}/xc"
-
-          # The version baked in at build time, exactly as `--version` prints it.
-          version=$("$prog" --version)
-          if [[ $version != "xc ${VERSION}" ]]; then
-            echo "xc --version printed '$version', expected 'xc ${VERSION}'"
-            exit 1
-          fi
-
-          # Bare `xc`, from this checkout: it opens TODO.md and prints something.
-          listed=$("$prog")
-          if [[ -z $listed ]]; then
-            echo "bare xc printed nothing"
-            exit 1
-          fi
-
-          # A Linux release must be self-contained, not linked against the runner's C library.
-          described=$(file -b "$prog")
-          echo "file: $described"
-          if [[ ${RUNNER_OS:-} == Linux ]]; then
-            case $described in
-              *"static-pie linked"* | *"statically linked"*) ;;
-              *)
-                echo "the Linux program is not statically linked"
-                exit 1
-                ;;
-            esac
-          fi
+      - name: Build, package and try the program
+        run: bash .github/package.sh "$TARGET" "$VERSION"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: github.ref == 'refs/heads/main' # a pull request's archive is tried, never published
         with:

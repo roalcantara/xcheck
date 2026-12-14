@@ -35,3 +35,6 @@
 
 # The locked release tooling (.github/release/), installed by `mise run release`.
 node_modules/
+
+# Release archives built by .github/package.sh
+/dist/
