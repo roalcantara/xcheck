@@ -7,8 +7,8 @@ inputs:
 runs:
   using: composite
   steps:
-    # The toolchain first: mise builds some of its tools with cargo, and rustup installing the toolchain while
-    # those builds start fails ("cargo binary ... not applicable to the toolchain").
+    # The toolchain first: the Cargo cache keys its entry on the toolchain, which rustup installs from
+    # rust-toolchain.toml, so it is in place before the cache step runs.
     - name: Install the Rust toolchain
       shell: bash
       run: rustup toolchain install
