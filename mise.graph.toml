@@ -83,13 +83,13 @@ hint = "Opt in to the graph environment, then run `mise install`; fnox reads pas
 
 [tools]
 # Runs tools/graph/graph.ts, the `mise run graph` task.
-bun = "1.4.4"
-"github:zzet/gortex" = "0.64.11"
+bun = "1.4.5"
+"github:zzet/gortex" = "0.64.12"
 "pipx:code-review-graph" = "2.4.0"
-"pipx:graphifyy" = "0.9.112"
+"pipx:graphifyy" = "0.9.127"
 # Secrets for Graphify's LLM pass, resolved from password-store (.fnox.toml)
-fnox = "1.48.0"
+fnox = "1.51.0"
 # Installs pipx tools from their locks in .mise/locks (mise needs uv >= 0.12.10 for that).
-uv = "0.13.9"
+uv = "0.13.13"
 # The interpreter the pipx tools run on: mise probes `python` on PATH before installing one (2026.10.7).
 python = "3.13.18"

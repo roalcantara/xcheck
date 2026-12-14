@@ -13,32 +13,32 @@ includes = [
 ]
 
 [tools]
-jactionlint = "2.6.0"
+jactionlint = "2.7.1"
 "aqua:gitleaks/gitleaks" = "8.30.1"
-"aqua:jackchuka/mdschema" = "0.16.0"
-"aqua:EmbarkStudios/cargo-deny" = "0.21.0"
-"github:taiki-e/cargo-llvm-cov" = "0.9.1"
+"aqua:jackchuka/mdschema" = "0.17.0"
+"aqua:EmbarkStudios/cargo-deny" = "0.22.3"
+"github:taiki-e/cargo-llvm-cov" = "0.9.4"
 "github:bnjbvr/cargo-machete" = "0.10.1"
 "aqua:nextest-rs/nextest/cargo-nextest" = "0.9.152"
-dprint = "0.65.0"
-hk = { version = "2.13.0", workflow = "release.yml" }
+dprint = "0.66.2"
+hk = { version = "2.15.0", workflow = "release.yml" }
 ls-lint = "2.3.2"
 # Generates docs/usage.md from xc.usage.kdl (hk's usage-md step).
-usage = "7.4.1"
+usage = "7.6.0"
 "npm:jscpd" = "5.4.3"
 # Lints DESIGN.md against the DESIGN.md format (google-labs-code/design.md).
 "npm:@google/design.md" = "0.4.0"
 pinact = "5.0.2"
-pkl = "0.33.0"
-shellcheck = "0.11.0"
-shfmt = "3.14.1"
+pkl = "0.33.1"
+shellcheck = "0.12.0"
+shfmt = "3.15.0"
 taplo = "0.10.0"
 # TOML linting against schemas (tombi.toml); taplo formats.
-tombi = "1.11.3"
-typos = "1.52.2"
-zizmor = "1.32.0"
+tombi = "1.11.4"
+typos = "1.53.0"
+zizmor = "1.33.1"
 "npm:quick-commitlint" = { version = "0.1.3", allow_low_downloads = true }
-node = "26.13.1"
+node = "26.14.0"
 
 [tasks.setup]
 description = "Install tools, fetch crates and the git hooks"
