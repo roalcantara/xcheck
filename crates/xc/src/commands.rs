@@ -140,7 +140,7 @@ fn today() -> Date {
     env::var("XC_TODAY")
         .ok()
         .and_then(|s| xc_core::date::parse_day(&s))
-        .unwrap_or_else(|| jiff::Zoned::now().date())
+        .unwrap_or_else(|| jiff::ZonedDateTime::now().date())
 }
 
 /// Bare `xc` lists tasks.
