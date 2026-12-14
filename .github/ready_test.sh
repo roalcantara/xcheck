@@ -41,7 +41,7 @@ expect() {
 
   cases=$((cases + 1))
   local output status
-  output=$(env "$@" bash "$rule" 2>&1)
+  output=$(env -u NEEDS -u BUILD_OPTIONAL "$@" bash "$rule" 2>&1)
   status=$?
 
   if [[ $status -eq $expected ]]; then
@@ -77,6 +77,12 @@ expect 'NEEDS is absent' 1 BUILD_OPTIONAL=true
 expect 'linux has no result' 1 NEEDS="$(with_entry linux '{}')" BUILD_OPTIONAL=true
 expect 'macos result is null' 1 NEEDS="$(with_entry macos '{"result":null}')" BUILD_OPTIONAL=true
 expect 'msrv result is unknown' 1 NEEDS="$(with_entry msrv '{"result":"pending"}')" BUILD_OPTIONAL=true
+
+# A job this rule has never heard of still counts: adding a check to ready.needs in ci.yml is enough to enforce it.
+expect 'an added job succeeded' 0 NEEDS="$(with_entry windows '{"result":"success"}')" BUILD_OPTIONAL=false
+for result in failure cancelled skipped; do
+  expect "an added job $result" 1 NEEDS="$(with_entry windows "{\"result\":\"$result\"}")" BUILD_OPTIONAL=true
+done
 
 printf '\n%d cases, %d failed\n' "$cases" "$failures"
 if ((failures > 0)); then
