@@ -8,6 +8,8 @@
 
 # Machine-local settings.
 /mise.local.toml
+/mise.*.local.toml
+/.miserc.local.toml
 
 # Local agent worktrees, never committed.
 /.delta/

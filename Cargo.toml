@@ -12,8 +12,8 @@ repository = "https://github.com/roalcantara/xcheck"
 [workspace.dependencies]
 fastrand = "2"
 insta = "1"
-jiff = "0.2"
-jsonschema = { version = "0.61.2", default-features = false }
+jiff = "1.1"
+jsonschema = { version = "0.64.1", default-features = false }
 owo-colors = { version = "4", features = ["supports-colors"] }
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
@@ -23,7 +23,7 @@ terminal_size = "0.4"
 thiserror = "2"
 unicode-segmentation = "1"
 unicode-width = "0.2"
-usage-rs = "7.4"
+usage-rs = "7.6"
 xc-core = { path = "crates/xc-core", version = "0.0.0" }
 
 [workspace.lints.rust]

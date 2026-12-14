@@ -20,8 +20,6 @@ env:
   CI: true
   CARGO_TERM_COLOR: always
   MISE_LOCKED: "true"
-  # Tools in mise.toml that no CI job runs: the code graphs, the bun they run on, and fnox (tools/graph/README.md).
-  MISE_DISABLE_TOOLS: bun,github:zzet/gortex,pipx:code-review-graph,pipx:graphifyy,fnox
 
 jobs:
   gate:
@@ -116,6 +114,9 @@ jobs:
     needs: [gate, install, audit, msrv]
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    env:
+      # semantic-release is the only tool this job runs.
+      MISE_ENABLE_TOOLS: node
     permissions:
       contents: write # semantic-release checks it could push, even on --dry-run
     outputs:
@@ -155,7 +156,9 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: $/.github/actions/setup
+      # cargo needs only the Rust toolchain: no mise tools.
+      - name: Install the Rust toolchain
+        run: rustup toolchain install
       - run: rustup target add "$TARGET"
       # The binaries report the version they are released as; Cargo.toml stays at 0.0.0.
       - run: cargo build --package xc --release --locked --target "$TARGET"
@@ -183,6 +186,9 @@ jobs:
     needs: [plan, build]
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    env:
+      # semantic-release is the only tool this job runs.
+      MISE_ENABLE_TOOLS: node
     permissions:
       contents: write # the tag and the release; nothing is pushed to main
     steps:

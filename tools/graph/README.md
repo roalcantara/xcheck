@@ -10,6 +10,20 @@ Three complementary code graphs index `xc`'s Rust codebase:
 - **Gortex**: Daemon-backed code graph providing fast codebase queries and contextual briefings (`gortex context`, `gortex wakeup`).
 - **Graphify**: Generates standalone visual and structural artifacts in `graphify-out/` (`graphify-out/GRAPH_REPORT.md`, `graph.html`, and `graph.json`).
 
+## Opt in
+
+The graph tools (bun, Gortex, code-review-graph, Graphify and fnox) live in
+the `graph` config environment, `mise.graph.toml`, locked in `mise.graph.lock`. A plain `mise install`, CI and the
+release jobs skip them. Opt in once per clone, then install:
+
+```bash
+printf 'env = ["graph"]\n' >.miserc.local.toml # gitignored
+mise install
+```
+
+`MISE_ENV= <command>` runs one command without the environment. After changing a graph tool, lock it with the
+environment on: `MISE_ENV=graph mise lock`.
+
 ## Commands
 
 All actions are driven by `mise run graph <action> [tool]`:
@@ -36,11 +50,11 @@ mise run graph update --dry-run
 Graphs stay up-to-date automatically during development:
 
 1. **Claude Code Hooks (`.claude/settings.json`)**: Refreshes CRG incrementally on `PostToolUse` (after `Edit` or `Write`), and checks CRG graph status on `SessionStart`.
-2. **Git Lifecycle Hooks (`hk.pkl` & `tools/graph/refresh.sh`)**: Runs `mise run graph update` in the background after `post-commit`, `post-merge`, and `post-checkout`. Progress is logged to `tmp/graph-update.log`. The update uses an exclusive file lock (`tmp/graph-update.lock`) so runs never overlap and git operations never block.
+2. **Git Lifecycle Hooks (`hk.pkl` & `tools/graph/refresh.sh`)**: Runs `mise run graph update` in the background after `post-commit`, `post-merge`, and `post-checkout`. Progress is logged to `tmp/graph-update.log`; without the `graph` environment the hook does nothing. The update uses an exclusive file lock (`tmp/graph-update.lock`) so runs never overlap and git operations never block.
 
 ## Health Diagnostics
 
-Run `mise doctor project` to verify graph toolchain health, installed binaries, MCP wiring, and gitignore status across all three tools.
+With the `graph` environment on, run `mise doctor project` to verify graph toolchain health, installed binaries, MCP wiring, and gitignore status across all three tools.
 
 ## Secrets and fnox
 

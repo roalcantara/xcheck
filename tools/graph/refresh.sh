@@ -8,6 +8,8 @@
 set -euo pipefail
 
 [ -z "${CI:-}" ] || exit 0
+# The graph tools are opt-in (mise.graph.toml): without them there is nothing to update.
+mise which bun >/dev/null 2>&1 || exit 0
 mkdir -p tmp
 lock=tmp/graph-update.lock
 pending=tmp/graph-update.pending

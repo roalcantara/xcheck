@@ -308,6 +308,10 @@
   - **Priority**: medium
   - **Tags**: process
 
+- [x] RWKk **-** Port jiff to 1.0 (Dependabot #2; majors are no longer proposed)
+  - **Priority**: low
+  - **Tags**: deps
+
 # Actors
 
 # Comments
