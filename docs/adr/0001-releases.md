@@ -25,7 +25,8 @@ musl) and their SHA-256 files. It pushes nothing to `main`: no changelog file, n
   report their release; a build from source reports `0.0.0`.
 - **Tooling.** semantic-release and its plugins come from the locked install in `.github/release/`
   (`npm ci --ignore-scripts`); `mise run release` runs it. Upgrading them is a lockfile change (Dependabot, weekly).
-- **Pipeline.** One workflow, `.github/workflows/ci.yml`, whose checks call only mise tasks. Every pull request and
+- **Pipeline.** One workflow, `.github/workflows/ci.yml`, which a terminal can repeat: mise tasks for the checks and the
+  release, `.github/package.sh` for an archive, plain cargo for `msrv` and `install`. Every pull request and
   push to `main` runs four checks: `audit` on Linux (every check of `gate`, plus coverage, full-history gitleaks and
   zizmor), `gate` on macOS, `msrv` (the oldest Rust the manifest promises) and `install` (`cargo install` from the
   checkout). `build` packages the three archives and tries each one, on a pull request as version `0.0.0-ci`, so a
@@ -55,6 +56,8 @@ faster, but safe only with a strict merge rule, and a direct push would ship unc
 release, would give shorter files, but they must call each other, and one release spans both. One job per check makes a
 failure obvious from its name, but each job repeats about 20 seconds of setup, and the checks would leave the mise
 tasks, against AGENTS.md.
+
+Not planned: Windows archives, and replacing semantic-release. Package managers and crates.io wait for v1.0 (`TODO.md`).
 
 ## Consequences
 

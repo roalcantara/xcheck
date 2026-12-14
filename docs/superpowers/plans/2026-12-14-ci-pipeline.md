@@ -53,16 +53,16 @@ script decides "Ready to merge". `plan` and `build` run beside the checks; `rele
 
 **Interfaces:** Produces `mise run audit` as a superset of `mise run gate`.
 
-- [ ] **Step 1: See the gap.** Add a failing documentation test above `lex` in `crates/xc-core/src/words.rs`
+- [x] **Step 1: See the gap.** Add a failing documentation test above `lex` in `crates/xc-core/src/words.rs`
       (`/// ```` / `/// assert!(false);`/`/// ````), then run
       `mise exec -- hk check --all --profile candidate --step doctest`. Expected: no such step.
-- [ ] **Step 2: Add the step** `doctest` to `candidate_steps`, with `profiles = List("candidate")` and
+- [x] **Step 2: Add the step** `doctest` to `candidate_steps`, with `profiles = List("candidate")` and
       `check = "mise exec -- cargo test --doc --workspace --locked"`. Comment: nextest does not run them.
-- [ ] **Step 3: Check it.** The Step 1 command now FAILS on `assert!(false)`. Remove the test
+- [x] **Step 3: Check it.** The Step 1 command now FAILS on `assert!(false)`. Remove the test
       (`git diff --stat crates` prints nothing). The command passes.
-- [ ] **Step 4: AGENTS.md, Validation.** The audit sentence becomes: `mise run audit` runs all of the gate's checks plus
+- [x] **Step 4: AGENTS.md, Validation.** The audit sentence becomes: `mise run audit` runs all of the gate's checks plus
       the slow and release ones (coverage, full-history gitleaks, zizmor).
-- [ ] **Step 5: Commit** `build(tools): Run documentation tests in the audit`
+- [x] **Step 5: Commit** `build(tools): Run documentation tests in the audit`
 
 ### Task 2: The rule behind "Ready to merge"
 
@@ -75,7 +75,7 @@ script decides "Ready to merge". `plan` and `build` run beside the checks; `rele
 
 Required jobs, listed in the script: `linux`, `macos`, `msrv`, `install`, `build`.
 
-- [ ] **Step 1: Write `.github/ready_test.sh`.** Start from all five jobs `success` and change one thing per case:
+- [x] **Step 1: Write `.github/ready_test.sh`.** Start from all five jobs `success` and change one thing per case:
 
 | Case                                                             | `BUILD_OPTIONAL` | Exit |
 | ---------------------------------------------------------------- | ---------------- | ---- |
@@ -87,13 +87,13 @@ Required jobs, listed in the script: `linux`, `macos`, `msrv`, `install`, `build
 | `install` missing from the object                                | `true`           | 1    |
 | `NEEDS` is `{}`, empty, or not JSON                              | `true`           | 1    |
 
-- [ ] **Step 2: Run it**: `bash .github/ready_test.sh`. Expected: FAIL, `ready.sh` does not exist.
-- [ ] **Step 3: Write `.github/ready.sh`** (`set -euo pipefail`, `jq`). A job passes only when its result is exactly
+- [x] **Step 2: Run it**: `bash .github/ready_test.sh`. Expected: FAIL, `ready.sh` does not exist.
+- [x] **Step 3: Write `.github/ready.sh`** (`set -euo pipefail`, `jq`). A job passes only when its result is exactly
       `success`, or it is `build`, `skipped`, and `BUILD_OPTIONAL` is `true`.
-- [ ] **Step 4: Add the hk step** `ready-rule` to `baseline_steps`: `glob = List(".github/ready*.sh")`,
+- [x] **Step 4: Add the hk step** `ready-rule` to `baseline_steps`: `glob = List(".github/ready*.sh")`,
       `check = "bash .github/ready_test.sh"`. Run `mise exec -- hk check --all --step ready-rule --step shellcheck`.
       Expected: PASS.
-- [ ] **Step 5: Commit** `ci: Add a tested rule for when a change is ready`
+- [x] **Step 5: Commit** `ci: Add a tested rule for when a change is ready`
 
 ### Task 3: The pipeline
 
@@ -102,10 +102,10 @@ Required jobs, listed in the script: `linux`, `macos`, `msrv`, `install`, `build
 **Interfaces:** Consumes `mise run audit` (Task 1) and `.github/ready.sh` (Task 2). Produces the check name
 `Ready to merge` (Task 6).
 
-- [ ] **Step 1: The check jobs.** `gate` becomes `linux` (`mise run audit`, `fetch-depth: 0`, `rust-cache: 'true'`,
+- [x] **Step 1: The check jobs.** `gate` becomes `linux` (`mise run audit`, `fetch-depth: 0`, `rust-cache: 'true'`,
       45 minutes) and `macos` (`mise run gate`, `rust-cache: 'true'`, 30 minutes); both keep `GITHUB_TOKEN`. `audit`
       goes. `msrv` and `install` change only in name and comments.
-- [ ] **Step 2: The release jobs.**
+- [x] **Step 2: The release jobs.**
 
 | Job       | `needs`                                      | `if`                                                                                      |
 | --------- | -------------------------------------------- | ----------------------------------------------------------------------------------------- |
@@ -117,13 +117,13 @@ Required jobs, listed in the script: `linux`, `macos`, `msrv`, `install`, `build
 `ready` checks out the repository and runs `bash .github/ready.sh` with `NEEDS: ${{ toJSON(needs) }}` and
 `BUILD_OPTIONAL: ${{ github.ref == 'refs/heads/main' }}`; it needs only `contents: read`, and 5 minutes.
 
-- [ ] **Step 3: `build`.** `VERSION` and `XC_VERSION` are `${{ needs.plan.outputs.version || '0.0.0-ci' }}`. The Linux
+- [x] **Step 3: `build`.** `VERSION` and `XC_VERSION` are `${{ needs.plan.outputs.version || '0.0.0-ci' }}`. The Linux
       target is `x86_64-unknown-linux-musl`. The job name is the plain text `Build and try`, so nothing raw shows when it
       is skipped. After packaging, a step `Unpack and try the program` works from the archive in a new temporary
       directory: `shasum -a 256 -c` passes; `xc --version` is exactly `xc $VERSION`; bare `xc`, run from the checkout,
       exits 0 and prints something; `file` describes the program, and on Linux must say `static-pie linked` or
       `statically linked`. Artifacts upload only on `main`. No Cargo cache here: release programs are built clean.
-- [ ] **Step 4: Check the conditions** by reading each row against the table, then record the result in the commit body:
+- [x] **Step 4: Check the conditions** by reading each row against the table, then record the result in the commit body:
 
 | Run                                 | `plan`  | `build` | `ready` | `release` |
 | ----------------------------------- | ------- | ------- | ------- | --------- |
@@ -133,13 +133,13 @@ Required jobs, listed in the script: `linux`, `macos`, `msrv`, `install`, `build
 | `main`, a version, one check fails  | runs    | runs    | fails   | skipped   |
 | `main`, `plan` fails                | fails   | skipped | passes  | skipped   |
 
-- [ ] **Step 5: Prove the try-out step catches a bad program.** Run its script locally on a macOS ARM archive built
+- [x] **Step 5: Prove the try-out step catches a bad program.** Run its script locally on a macOS ARM archive built
       with `XC_VERSION=0.0.0-ci`: passes with `VERSION=0.0.0-ci`, fails with `VERSION=9.9.9`.
-- [ ] **Step 6: `release`.** Add `id-token: write` and `attestations: write` to its permissions. Between the download
+- [x] **Step 6: `release`.** Add `id-token: write` and `attestations: write` to its permissions. Between the download
       and `mise run release`, add
       `actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2` with `subject-path: dist/*.tar.gz`. Comment: it
       comes first so that a failure leaves no tag.
-- [ ] **Step 7: Comments.** The file header shows this, then says what runs when:
+- [x] **Step 7: Comments.** The file header shows this, then says what runs when:
 
 ```yaml
 #   linux ─ macos ─ msrv ─ install ─┐
@@ -153,19 +153,19 @@ is never cancelled once started; GitHub keeps one waiting run and replaces it wi
 because semantic-release reads every commit since the last tag. In `setup/action.yml`, remove the claim that mise
 builds tools with cargo; keep the toolchain first because the Cargo cache key depends on it.
 
-- [ ] **Step 8: Run** `mise run audit`. Expected: PASS, with actionlint, pinact, zizmor and shellcheck green.
-- [ ] **Step 9: Commit** `ci: Check once, try the builds, and gate only the release`
+- [x] **Step 8: Run** `mise run audit`. Expected: PASS, with actionlint, pinact, zizmor and shellcheck green.
+- [x] **Step 9: Commit** `ci: Check once, try the builds, and gate only the release`
 
 ### Task 4: Documentation and follow-up
 
 **Files:** Modify `docs/adr/0001-releases.md`, `README.md`, `TODO.md`
 
-- [ ] **Step 1: ADR 0001.** Rewrite the **Pipeline** bullet to the jobs table's behaviour, including the waiting-run
+- [x] **Step 1: ADR 0001.** Rewrite the **Pipeline** bullet to the jobs table's behaviour, including the waiting-run
       correction, and say the Linux archive is self-contained (musl). Update the bullet on `GITHUB_TOKEN` (the checks gate
       the release inside `ci.yml`). Add a consequence: each archive has a signed proof of origin. Extend the rejected
       options with: trusting the pull request's checks on `main`; two workflow files; one job per check, each with its
       reason from the spec.
-- [ ] **Step 2: README, Installation**, after the releases-page paragraph:
+- [x] **Step 2: README, Installation**, after the releases-page paragraph:
 
 ````markdown
 Each archive has a SHA-256 file and a signed proof that this repository's CI built it:
@@ -175,11 +175,11 @@ gh attestation verify xc-vX.Y.Z- --repo roalcantara/xcheck <target >.tar.gz
 ```
 ````
 
-- [ ] **Step 3: Add the task**:
+- [x] **Step 3: Add the task**:
       `cargo run -q -p xc -- add "Ship a Linux ARM64 release archive" -p low -t ci,distribution`
-- [ ] **Step 4: Check**: `mise run gate` passes, and
+- [x] **Step 4: Check**: `mise run gate` passes, and
       `grep -rn 'linux-gnu\|queued, never' README.md AGENTS.md docs/adr .github/workflows` prints nothing.
-- [ ] **Step 5: Commit** the docs as `docs(adr): Describe the new pipeline and its rejected options`, and `TODO.md` as
+- [x] **Step 5: Commit** the docs as `docs(adr): Describe the new pipeline and its rejected options`, and `TODO.md` as
       `chore(tasks): Track a Linux ARM64 archive`
 
 ### Task 5: Prove it on pull request #8
