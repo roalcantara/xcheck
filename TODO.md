@@ -320,6 +320,10 @@
   - **Priority**: low
   - **Tags**: cli
 
+- [ ] zYuR **-** Ship a Linux ARM64 release archive
+  - **Priority**: low
+  - **Tags**: ci, distribution
+
 # Actors
 
 # Comments
