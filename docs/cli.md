@@ -138,7 +138,13 @@ Filters: `-s` status (aliases below; errors on unknown values),
 
 Lists open tasks (status not `Done`, and `wait` absent or not after today), `InProgress` first, then by
 `meta.urgency` descending (missing or non-numeric last), then priority `High`, `Medium`, `Low`, none, then ID
-ascending. Filter words narrow the list:
+ascending.
+
+The command name is optional before a filter or a flag: `xc @web`, `xc +cli`, `xc -l`, `xc --json`. The first word must
+be a filter; a plain word is read as a command, so `xc nxt` is an error (exit 2), and searching for text needs
+`xc next login`. `:ID` and `%N` words also need `next`.
+
+Filter words narrow the list:
 
 - `@project` (project or dotted subproject; any of several); `-@project` excludes that project and its subprojects
   (tasks with no project are kept)

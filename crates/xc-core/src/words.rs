@@ -68,6 +68,26 @@ pub enum Word {
     NearMiss(String),
 }
 
+impl Word {
+    /// Whether `next` narrows its list by this word; `next` is implied by such words.
+    #[must_use]
+    pub const fn is_filter(&self) -> bool {
+        matches!(
+            self,
+            Self::Project(_)
+                | Self::NotProject(_)
+                | Self::Tag(_)
+                | Self::Untag(_)
+                | Self::Date(_)
+                | Self::NotDate(_)
+                | Self::Missing(_)
+                | Self::Sort(_)
+                | Self::Set { .. }
+                | Self::Meta { .. }
+        )
+    }
+}
+
 /// Classifies one CLI argument into a typed [`Word`].
 #[must_use]
 pub fn lex(arg: &str) -> Word {
@@ -290,6 +310,30 @@ mod tests {
                 value: "x".into()
             }
         );
+    }
+
+    #[test]
+    fn is_filter_accepts_only_what_next_narrows_by() {
+        for word in [
+            "@web", "-@web", "+cli", "-+cli", "+EOM", "-+EOM", "no:due", "sort:due", "due:eom", "lead:x",
+        ] {
+            assert!(lex(word).is_filter(), "{word}");
+        }
+        for word in [
+            "nxt",
+            "fix login",
+            "",
+            "@",
+            "-@",
+            "-+",
+            ":GWY9",
+            "-:GWY9",
+            "-:",
+            "%16",
+            "%abc",
+        ] {
+            assert!(!lex(word).is_filter(), "{word}");
+        }
     }
 
     #[test]

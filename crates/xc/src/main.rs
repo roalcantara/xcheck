@@ -4,12 +4,12 @@
 
 mod cli;
 mod commands;
+mod implicit;
 mod output;
 mod palette;
 mod target;
 mod text;
 
-use cli::XcCli;
 use output::{Output, OwoColorize, colour_enabled};
 use std::env;
 use std::io::{self, IsTerminal, Write};
@@ -26,7 +26,14 @@ fn main() -> ExitCode {
     );
     owo_colors::set_override(stdout_color);
 
-    let cli = XcCli::parse();
+    let cli = match implicit::parse() {
+        Ok(cli) => cli,
+        Err(text) => {
+            // Nothing is left to report a failed error report to.
+            let _ = write!(io::stderr().lock(), "{text}");
+            return ExitCode::from(2);
+        }
+    };
     let mut io = Output {
         out: io::stdout().lock(),
         err: io::stderr().lock(),
