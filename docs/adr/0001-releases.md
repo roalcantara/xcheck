@@ -25,10 +25,15 @@ and their SHA-256 files. It pushes nothing to `main`: no changelog file, no vers
   report their release; a build from source reports `0.0.0`.
 - **Tooling.** semantic-release and its plugins come from the locked install in `.github/release/`
   (`npm ci --ignore-scripts`); `mise run release` runs it. Upgrading them is a lockfile change (Dependabot, weekly).
-- **Pipeline.** One workflow, `.github/workflows/ci.yml`, calling only mise tasks: every pull request and push to
-  `main` runs `gate` (Linux and macOS), `install` (`cargo install` from the checkout) and `msrv`; a push to `main`
-  also runs `audit`, then `plan` (a semantic-release dry run). Only when `plan` finds a version do `build` and
-  `release` run. Runs on `main` are queued, never cancelled.
+- **Pipeline.** One workflow, `.github/workflows/ci.yml`, calling only mise tasks. Every pull request and push to
+  `main` runs four checks: `audit` on Linux (every check of `gate`, plus coverage, full-history gitleaks, zizmor and
+  deny), `gate` on macOS, `msrv` (the oldest Rust the manifest promises) and `install` (`cargo install` from the
+  checkout). The `ready` job, "Ready to merge", runs even after a failure and passes only when every check passed, so a
+  skipped job cannot count as one. On `main`, `plan` (a semantic-release dry run) and `build` start at once, and only
+  `release` waits for `ready`: when `plan` finds a version, `build` bakes it in and `release` publishes it. A run on
+  `main` is never cancelled once started; GitHub keeps one run waiting and replaces it with the newest, which loses
+  nothing because semantic-release reads every commit since the last tag. The Linux archive is built for musl, so it is
+  a self-contained program rather than one linked against the runner's C library.
 - **Merging.** Squash merging is off: semantic-release would read only the squash commit's title. Pull requests merge
   with a merge commit or a rebase. The owner merges every pull request, so every release is a merge the owner chose.
 
@@ -43,15 +48,20 @@ Versions start at `v0.0.1`, the tag on the first commit:
 
 Rejected: release-please (versions committed through a release pull request) keeps the manifest version right for
 source builds, but adds a pull request per release and differs from the owner's other repositories. Keeping the
-version commit and dropping only the changelog keeps the failure above.
+version commit and dropping only the changelog keeps the failure above. Trusting the pull request's checks on `main` is
+faster, but safe only with a strict merge rule, and a direct push would ship unchecked. Two workflow files, checks and
+release, would give shorter files, but they must call each other, and one release spans both. One job per check makes a
+failure obvious from its name, but each job repeats about 20 seconds of setup, and the checks would leave the mise
+tasks, against AGENTS.md.
 
 ## Consequences
 
 - A commit's type decides whether it ships; `fix(ci)` is the way to make a pipeline fix produce a release.
 - The releases page (`https://github.com/roalcantara/xcheck/releases`) is the only changelog.
+- Each archive has a signed proof of origin from `actions/attest`, which `gh attestation verify` checks.
 - `cargo install` from a tag reports `0.0.0`; install a release binary to get the version.
-- Releases push with the workflow's `GITHUB_TOKEN`, which starts no other workflow, so the audit runs inside `ci.yml`
-  and gates the release instead of reacting to the tag.
+- Releases push with the workflow's `GITHUB_TOKEN`, which starts no other workflow, so the checks gate the release
+  inside `ci.yml` instead of reacting to the tag.
 - A rejected tag push leaves nothing behind on `main`: rerun the workflow.
 - semantic-release pushes the tag before it publishes the release. If it stops in between, the version counts as
   released and a rerun alone does nothing: the owner deletes the tag and any draft release, then reruns the failed jobs.
