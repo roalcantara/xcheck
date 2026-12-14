@@ -100,7 +100,7 @@ cmd list help="List tasks" {
     complete status run="xc __complete_word__ --candidates status --line={{ words | shell_join | shell_quote }}"
     complete tag run="xc __complete_word__ --candidates tag --line={{ words | shell_join | shell_quote }}"
 }
-cmd next help="List open tasks by urgency" {
+cmd next help="List open tasks by urgency (the default command)" {
     alias nx
     flag "-l --long" help="Show URG, TAGS and WHY columns"
     flag --raw help="Print plain tab-separated text with every field"

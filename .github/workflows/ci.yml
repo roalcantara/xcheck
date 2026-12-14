@@ -1,6 +1,15 @@
-# CI and releases (docs/adr/0001-releases.md). Every pull request and push to main: the gate on Linux and macOS, and an
-# install from source. A push to main also runs the audit, then plans a release; only when
-# semantic-release finds one are the binaries built and the release published. Jobs call mise tasks, as a terminal does.
+# CI and releases (docs/adr/0001-releases.md). A terminal can run the same commands: mise tasks for the checks and the
+# release, .github/package.sh for an archive, plain cargo for msrv and install.
+#
+#   linux, macos, msrv, install ─┐
+#                                ├─ ready ─┐
+#   plan ─ build ────────────────┘         ├─ release (main, when there is a version)
+#     └────────────────────────────────────┘
+#
+# Every pull request and every push to main runs the four checks. A pull request, and a manual run on a branch, skips
+# plan and builds version 0.0.0-ci, so a release program is tried before one exists. On main, plan asks for the version
+# the commits call for, build bakes it in, and release publishes only after ready passed; a manual run on main can
+# retry that release.
 name: CI
 
 on:
@@ -11,7 +20,8 @@ on:
 
 concurrency:
   group: ci-${{ github.ref }}
-  # A run on main may be releasing: never cancel it.
+  # A run on main is never cancelled once started. GitHub keeps one run waiting and replaces it with the newest, which
+  # loses nothing because semantic-release reads every commit since the last tag.
   cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
 
 permissions: {}
@@ -22,16 +32,34 @@ env:
   MISE_LOCKED: "true"
 
 jobs:
-  gate:
-    name: Gate (${{ matrix.os }})
-    runs-on: ${{ matrix.os }}
+  # Every check once, on Linux: mise run audit holds the gate's checks plus coverage, full-history gitleaks, zizmor
+  # and cargo-deny. ready waits for it, and release waits for ready.
+  linux:
+    name: Full checks (Linux)
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0 # gitleaks scans the full history
+          persist-credentials: false
+      - uses: $/.github/actions/setup
+        with:
+          rust-cache: "true"
+      - run: mise run audit
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }} # pinact verifies pins through the GitHub API
+
+  # The same checks on macOS, the tool's home platform, where a Linux-only pass could hide a difference. ready waits
+  # for it.
+  macos:
+    name: Checks (macOS)
+    runs-on: macos-latest
     timeout-minutes: 30
     permissions:
       contents: read
-    strategy:
-      fail-fast: false
-      matrix:
-        os: [ubuntu-latest, macos-latest]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -41,32 +69,12 @@ jobs:
           rust-cache: "true"
       - run: mise run gate
         env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }} # pinact verifies pins through the GitHub API
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
-  install:
-    name: Install from source
-    runs-on: ubuntu-latest
-    timeout-minutes: 20
-    permissions:
-      contents: read
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      - name: Install the Rust toolchain
-        run: rustup toolchain install
-      # `cargo install` from this checkout, with a version baked in as the build job does (XC_VERSION).
-      - name: cargo install
-        run: cargo install --locked --path crates/xc --root "$RUNNER_TEMP/xc"
-        env:
-          XC_VERSION: 0.0.0-ci
-      - name: The binary reports the baked version
-        shell: bash
-        run: |
-          "$RUNNER_TEMP/xc/bin/xc" --version | grep -F 0.0.0-ci
-
+  # The oldest Rust the manifest promises: with only a newer compiler, code that needs more than the declared minimum
+  # goes unnoticed. ready waits for it.
   msrv:
-    name: MSRV
+    name: Oldest supported Rust
     runs-on: ubuntu-latest
     timeout-minutes: 30
     permissions:
@@ -92,26 +100,35 @@ jobs:
           cargo "+$MSRV" check --workspace --locked
           cargo "+$MSRV" test --workspace --locked
 
-  audit:
-    name: Audit (slow and release checks)
+  # cargo install: the path a user without mise takes. ready waits for it.
+  install:
+    name: Install from source
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 20
     permissions:
       contents: read
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          fetch-depth: 0 # gitleaks scans the full history
           persist-credentials: false
-      - uses: $/.github/actions/setup
-      - run: mise run audit
+      - name: Install the Rust toolchain
+        run: rustup toolchain install
+      # `cargo install` from this checkout, with a version baked in as the build job does (XC_VERSION).
+      - name: cargo install
+        run: cargo install --locked --path crates/xc --root "$RUNNER_TEMP/xc"
         env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          XC_VERSION: 0.0.0-ci
+      - name: The binary reports the baked version
+        shell: bash
+        run: |
+          "$RUNNER_TEMP/xc/bin/xc" --version | grep -F 0.0.0-ci
 
+  # Asks semantic-release what version the commits since the last tag call for; that output decides whether build and
+  # release run. A failure costs the release, not the merge: ready accepts a skipped build on main, so the checks alone
+  # decide. build waits for it.
   plan:
-    name: Plan the release
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-    needs: [gate, install, audit, msrv]
+    name: Plan the version
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     env:
@@ -132,15 +149,19 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
+  # Tries the release program on every pull request (version 0.0.0-ci) and on main when a version is planned: an
+  # archive is only worth publishing once its program has run. ready waits for it. No Cargo cache here: release
+  # programs are built clean.
   build:
-    name: Build (${{ matrix.target }})
+    name: Build and try
     needs: plan
-    if: needs.plan.outputs.version != ''
+    if: "!cancelled() && (github.ref != 'refs/heads/main' || needs.plan.outputs.version != '')"
     runs-on: ${{ matrix.os }}
     timeout-minutes: 45
     permissions:
       contents: read
     strategy:
+      fail-fast: false
       matrix:
         include:
           - os: macos-latest
@@ -148,10 +169,10 @@ jobs:
           - os: macos-latest
             target: x86_64-apple-darwin
           - os: ubuntu-latest
-            target: x86_64-unknown-linux-gnu
+            target: x86_64-unknown-linux-musl
     env:
       TARGET: ${{ matrix.target }}
-      VERSION: ${{ needs.plan.outputs.version }}
+      VERSION: ${{ needs.plan.outputs.version || '0.0.0-ci' }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -160,19 +181,10 @@ jobs:
       - name: Install the Rust toolchain
         run: rustup toolchain install
       - run: rustup target add "$TARGET"
-      # The binaries report the version they are released as; Cargo.toml stays at 0.0.0.
-      - run: cargo build --package xc --release --locked --target "$TARGET"
-        env:
-          XC_VERSION: ${{ needs.plan.outputs.version }}
-      - name: Package archive
-        run: |
-          PKG_NAME="xc-v${VERSION}-${TARGET}"
-          mkdir -p "dist/${PKG_NAME}"
-          cp "target/${TARGET}/release/xc" "dist/${PKG_NAME}/"
-          cp README.md LICENSE "dist/${PKG_NAME}/"
-          tar -czf "dist/${PKG_NAME}.tar.gz" -C dist "${PKG_NAME}"
-          (cd dist && shasum -a 256 "${PKG_NAME}.tar.gz" > "${PKG_NAME}.tar.gz.sha256")
+      - name: Build, package and try the program
+        run: bash .github/package.sh "$TARGET" "$VERSION"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: github.ref == 'refs/heads/main' # a pull request's archive is tried, never published
         with:
           name: xc-${{ matrix.target }}
           path: |
@@ -181,9 +193,32 @@ jobs:
           if-no-files-found: error
           retention-days: 7
 
+  # The rule behind the "Ready to merge" check: it passes only when every required job passed, and it runs even after
+  # a failure so a skipped check cannot count as passed. release waits for it.
+  ready:
+    name: Ready to merge
+    needs: [linux, macos, msrv, install, build]
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Apply the ready rule
+        env:
+          NEEDS: ${{ toJSON(needs) }}
+          BUILD_OPTIONAL: ${{ github.ref == 'refs/heads/main' }}
+        run: bash .github/ready.sh
+
+  # Publishes what every check passed: the three archives are attested first, so a failure there leaves no tag behind,
+  # then semantic-release tags and uploads them.
   release:
-    name: Release
-    needs: [plan, build]
+    name: Publish the release
+    needs: [ready, plan, build]
+    if: github.ref == 'refs/heads/main' && needs.plan.outputs.version != ''
     runs-on: ubuntu-latest
     timeout-minutes: 15
     env:
@@ -191,6 +226,8 @@ jobs:
       MISE_ENABLE_TOOLS: node
     permissions:
       contents: write # the tag and the release; nothing is pushed to main
+      id-token: write # actions/attest signs with the run's own identity
+      attestations: write # stores the proof of origin
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -201,6 +238,10 @@ jobs:
         with:
           path: dist
           merge-multiple: true
+      # Before semantic-release, so a failure leaves no tag behind.
+      - uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
+        with:
+          subject-path: dist/*.tar.gz
       - run: mise run release
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

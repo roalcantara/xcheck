@@ -90,7 +90,7 @@ List tasks
 - **Usage:** `xc next [FLAGS] [WORDS]…`
 - **Aliases:** `nx`
 
-List open tasks by urgency
+List open tasks by urgency (the default command)
 
 ### Arguments
 - **`[WORDS]…`** — Filter words: @project, +tag, +EOM/+TODAY/…, field:value, key:value, or search text

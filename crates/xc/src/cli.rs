@@ -372,7 +372,7 @@ pub enum Subcommand {
     /// List tasks
     List(ListArgs),
 
-    /// List open tasks by urgency
+    /// List open tasks by urgency (the default command)
     #[usage(alias = "nx")]
     Next(NextArgs),
 

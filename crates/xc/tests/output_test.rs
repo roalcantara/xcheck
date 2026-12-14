@@ -340,7 +340,7 @@ fn list_variants() {
         ],
     );
     snap_fixture("list_json", &[&["list", "--json"]]);
-    snap_fixture("no_args_lists", &[&[]]);
+    snap_fixture("no_args_runs_next", &[&[]]);
 }
 
 #[test]

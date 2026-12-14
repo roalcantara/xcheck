@@ -113,7 +113,7 @@ twice: <first> and <second>`, e.g. `description set twice: -d and words`, `due s
 cannot depend on itself (`task #<id> cannot depend on itself`), unknown dependencies error (`task #<id> not found`), and
 Markdown-only mode refuses writes to `project`, `depends`, `wait`, or `annotations` before any write.
 
-### `list` (also bare `xc`)
+### `list`
 
 ```text
 $ xc list
@@ -134,11 +134,18 @@ Filters: `-s` status (aliases below; errors on unknown values),
 
 `--json` prints a JSON array of task objects (shape under `show`).
 
-### next (also nx)
+### next (also nx, and bare xc)
 
 Lists open tasks (status not `Done`, and `wait` absent or not after today), `InProgress` first, then by
 `meta.urgency` descending (missing or non-numeric last), then priority `High`, `Medium`, `Low`, none, then ID
-ascending. Filter words narrow the list:
+ascending.
+
+The command name is optional before a filter or a flag: `xc @web`, `xc +cli`, `xc -l`, `xc --json`. The first word must
+be a filter; a plain word is read as a command, so `xc nxt` is an error (exit 2), and searching for text needs
+`xc next login`. A command name right after the filters (`xc +cli done GWY9`) or as a filter's key (`xc done:GWY9`) is an
+error too. `:ID` and `%N` words also need `next` ([ADR 0007](adr/0007-next-by-default.md)).
+
+Filter words narrow the list:
 
 - `@project` (project or dotted subproject; any of several); `-@project` excludes that project and its subprojects
   (tasks with no project are kept)

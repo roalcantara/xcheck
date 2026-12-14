@@ -1,4 +1,4 @@
-//! `xc list` (and bare `xc`): filter tasks and print them as a table, plain lines or JSON.
+//! `xc list`: filter tasks and print them as a table, plain lines or JSON.
 
 use super::prelude::*;
 use super::{parse_priority_arg, parse_status};

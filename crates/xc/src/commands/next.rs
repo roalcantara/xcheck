@@ -1,4 +1,4 @@
-//! `xc next`: list open tasks by urgency.
+//! `xc next` (and bare `xc`): list open tasks by urgency.
 
 pub(crate) mod layout;
 pub(crate) mod mode;

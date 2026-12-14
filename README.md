@@ -40,6 +40,14 @@ Release binaries and their notes (the changelog) are on the
 [releases page](https://github.com/roalcantara/xcheck/releases). A build from source reports version `0.0.0`; the
 release binaries report their own.
 
+Each archive has a SHA-256 file and a signed proof that this repository's CI built it:
+
+```bash
+gh attestation verify "xc-vX.Y.Z-<target>.tar.gz" --repo roalcantara/xcheck
+```
+
+`<target>` is one of `aarch64-apple-darwin`, `x86_64-apple-darwin` or `x86_64-unknown-linux-musl`.
+
 ### Requirements
 
 - Rust 1.91 or newer to build from source.

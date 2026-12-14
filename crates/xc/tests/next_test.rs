@@ -358,6 +358,113 @@ fn sort_word_and_flag_match() {
 }
 
 #[test]
+fn bare_xc_runs_next() {
+    let dir = fixture_dir();
+    for envs in [&[][..], &[("CLICOLOR_FORCE", "1"), ("COLUMNS", "120")][..]] {
+        let bare = run_xc(dir.path(), &[], envs);
+        let next = run_xc(dir.path(), &["next"], envs);
+        assert_eq!(bare.code, 0, "stderr: {}", bare.stderr);
+        assert_ne!(bare.stdout, "");
+        assert_eq!(bare.stdout, next.stdout);
+        assert_eq!(bare.stderr, next.stderr);
+    }
+}
+
+#[test]
+fn filters_and_flags_imply_next() {
+    let dir = fixture_dir();
+    let cases: [(&[&str], &[&str]); 14] = [
+        (&["+series"], &["next", "+series"]),
+        (&["-+series"], &["next", "-+series"]),
+        (&["-@dots"], &["next", "-@dots"]),
+        (&["@dots", "account"], &["next", "@dots", "account"]),
+        (&["no:due"], &["next", "no:due"]),
+        (&["-l"], &["next", "-l"]),
+        (&["--json"], &["next", "--json"]),
+        (&["--sort", "due", "+series"], &["next", "--sort", "due", "+series"]),
+        (&["--sort=due"], &["next", "--sort=due"]),
+        (&["-f", ".", "+series"], &["-f", ".", "next", "+series"]),
+        (&["+series", "-f", "."], &["next", "+series", "-f", "."]),
+        (&["-lf", ".", "+series"], &["next", "-lf", ".", "+series"]),
+        (&["-lf."], &["next", "-lf."]),
+        (&["+series", "--", "account"], &["next", "+series", "--", "account"]),
+    ];
+    for (implied, named) in cases {
+        let (implied_run, named_run) = (run_xc(dir.path(), implied, &[]), run_xc(dir.path(), named, &[]));
+        assert_eq!(implied_run.code, 0, "{implied:?}: {}", implied_run.stderr);
+        assert_ne!(
+            implied_run.stdout, "No tasks found.\n",
+            "{implied:?} must match something"
+        );
+        assert_eq!(implied_run.stdout, named_run.stdout, "{implied:?}");
+    }
+    let bad_date = run_xc(dir.path(), &["due:nope"], &[]);
+    assert_eq!(bad_date.code, 1);
+    assert!(bad_date.stderr.starts_with("error: invalid date 'nope'"));
+}
+
+#[test]
+fn mistyped_commands_stay_errors() {
+    let dir = fixture_dir();
+    let cases: [&[&str]; 23] = [
+        &["nxt"],
+        &["dnoe", "bbbb"],
+        &["bbbb"],
+        &[":bbbb"],
+        &["%16"],
+        &["fix login"],
+        &[""],
+        &["-f", ".", "nxt"],
+        &["--json", "nxt"],
+        &["--json", "list"],
+        &["-l", "next"],
+        &["--bogus"],
+        &["--sort"],
+        &["-f"],
+        &["+series", "--help"],
+        // A command after a filter, or joined to its ID, must not pass for a search that finds nothing.
+        &["+series", "done", "bbbb"],
+        &["@dots", "--raw", "add", "Fix login"],
+        &["+series", "nx"],
+        &["done:bbbb"],
+        &["+series", "--jsno"],
+        &["-lx"],
+        &["-lf"],
+        &["-"],
+    ];
+    for args in cases {
+        let run = run_xc(dir.path(), args, &[]);
+        assert_eq!(run.code, 2, "{args:?}: {}", run.stdout);
+        assert_eq!(run.stdout, "", "{args:?}");
+        assert!(run.stderr.starts_with("error: "), "{args:?}: {}", run.stderr);
+    }
+    let typo = run_xc(dir.path(), &["nxt"], &[]);
+    assert!(typo.stderr.contains("unrecognized subcommand 'nxt'"));
+    assert!(
+        typo.stderr.contains("'next'"),
+        "the parser's tip stays: {}",
+        typo.stderr
+    );
+}
+
+#[test]
+fn implied_next_respects_the_file_target() {
+    let dir = fixture_dir();
+    for (args, envs) in [
+        (&["-f", "+series"][..], &[][..]),
+        (&["+series"][..], &[("XC_FILE", "gone")][..]),
+    ] {
+        let run = run_xc(dir.path(), args, envs);
+        assert_eq!(run.code, 1, "{args:?}");
+        assert!(
+            run.stderr.starts_with("error: no such directory"),
+            "{args:?}: {}",
+            run.stderr
+        );
+    }
+}
+
+#[test]
 fn sort_conflict_errors() {
     let dir = fixture_dir();
     let both = run_xc(dir.path(), &["nx", "--sort", "due+", "sort:due+"], &[]);
