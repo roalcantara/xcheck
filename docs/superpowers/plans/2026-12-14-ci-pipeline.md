@@ -194,11 +194,11 @@ gh attestation verify xc-vX.Y.Z- --repo roalcantara/xcheck <target >.tar.gz
 
 ### Task 6: Require "Ready to merge" (owner's yes needed)
 
-- [ ] **Step 1: Ask the owner**, stating that it blocks merging without a pass and direct pushes of unchecked commits.
-- [ ] **Step 2: Update ruleset `28321826`**: keep `deletion` and `non_fast_forward`; add `required_status_checks` with
+- [x] **Step 1: Ask the owner**, stating that it blocks merging without a pass and direct pushes of unchecked commits.
+- [x] **Step 2: Update ruleset `28321826`**: keep `deletion` and `non_fast_forward`; add `required_status_checks` with
       the context `Ready to merge`, `integration_id` 15368 (GitHub Actions) and
       `strict_required_status_checks_policy: false`.
-- [ ] **Step 3: Read it back** with `gh api repos/roalcantara/xcheck/rulesets/28321826`. Expected: three rules,
+- [x] **Step 3: Read it back** with `gh api repos/roalcantara/xcheck/rulesets/28321826`. Expected: three rules,
       `enforcement` `active`, and #8 still mergeable.
 
 ### After the owner merges
