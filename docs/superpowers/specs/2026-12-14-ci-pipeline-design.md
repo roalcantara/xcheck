@@ -1,6 +1,6 @@
 # A clearer, faster and safer CI pipeline: design
 
-Date: 2026-12-14 · Size: a small change · Status: awaiting approval · Pull request: #8
+Date: 2026-12-14 · Size: a small change · Status: approved 2026-12-14 · Pull request: #8
 
 ## Intent
 
