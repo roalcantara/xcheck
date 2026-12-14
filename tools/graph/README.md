@@ -12,7 +12,7 @@ Three complementary code graphs index `xc`'s Rust codebase:
 
 ## Opt in
 
-The graph tools (bun, Gortex, code-review-graph, Graphify, fnox, and the Python and uv the pipx tools run on) live in
+The graph tools (bun, Gortex, code-review-graph, Graphify and fnox) live in
 the `graph` config environment, `mise.graph.toml`, locked in `mise.graph.lock`. A plain `mise install`, CI and the
 release jobs skip them. Opt in once per clone, then install:
 

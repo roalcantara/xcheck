@@ -29,6 +29,12 @@ usage = "7.6.0"
 # Lints DESIGN.md against the DESIGN.md format (google-labs-code/design.md).
 "npm:@google/design.md" = "0.4.0"
 pinact = "5.0.2"
+# Provides cchk, which hk's branch step runs.
+"pipx:commit-check" = "2.26.1"
+# Installs pipx tools from their locks in .mise/locks (mise needs uv >= 0.12.10 for that).
+uv = "0.13.13"
+# The interpreter the pipx tools run on: mise probes `python` on PATH before installing one (2026.10.7).
+python = "3.13.18"
 pkl = "0.33.1"
 shellcheck = "0.12.0"
 shfmt = "3.15.0"

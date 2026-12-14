@@ -89,7 +89,3 @@ bun = "1.4.5"
 "pipx:graphifyy" = "0.9.127"
 # Secrets for Graphify's LLM pass, resolved from password-store (.fnox.toml)
 fnox = "1.51.0"
-# Installs pipx tools from their locks in .mise/locks (mise needs uv >= 0.12.10 for that).
-uv = "0.13.13"
-# The interpreter the pipx tools run on: mise probes `python` on PATH before installing one (2026.10.7).
-python = "3.13.18"
