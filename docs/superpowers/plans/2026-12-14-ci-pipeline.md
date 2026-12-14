@@ -184,12 +184,12 @@ gh attestation verify xc-vX.Y.Z- --repo roalcantara/xcheck <target >.tar.gz
 
 ### Task 5: Prove it on pull request #8
 
-- [ ] **Step 1: Push** the branch and watch the run: `gh pr checks 8 --watch`.
-- [ ] **Step 2: Check the result.** `Ready to merge` passes, all three `Build and try` jobs pass, `Plan the version` and
+- [x] **Step 1: Push** the branch and watch the run: `gh pr checks 8 --watch`.
+- [x] **Step 2: Check the result.** `Ready to merge` passes, all three `Build and try` jobs pass, `Plan the version` and
       `Publish the release` are skipped, and no job from the old pipeline is listed. The Linux log says the program is
       statically linked. If `macos-latest` cannot run the Intel program, use GitHub's Intel macOS runner for that row.
-- [ ] **Step 3: Compare times** with run `49291475396` (slowest job: 97 s) and report both, slower or not.
-- [ ] **Step 4: Update the description** of #8: a section on the pipeline, the Linux self-contained archive, and what
+- [x] **Step 3: Compare times** with run `49291475396` (slowest job: 97 s) and report both, slower or not.
+- [x] **Step 4: Update the description** of #8: a section on the pipeline, the Linux self-contained archive, and what
       runs for the first time after the merge (parallel `plan`, signing, publishing).
 
 ### Task 6: Require "Ready to merge" (owner's yes needed)
